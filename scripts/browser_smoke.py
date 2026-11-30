@@ -119,6 +119,13 @@ with tempfile.TemporaryDirectory() as tmp:
             usage = page.locator('#usage')
             for output in ('Text', 'Bild', 'Audio'):
                 expect(usage.get_by_text(f'{output} · Monat 0 / 0 · Heute 0 / 0')).to_be_visible()
+            information = page.evaluate("async () => (await fetch('/api/privacy/information')).json()")
+            assert information['account_scope']['inventory_items'] == 7
+            assert information['account_scope']['trips'] == 1
+            assert information['account_scope']['ai_reservations'] == 0
+            assert information['controller'] is None
+            expect(page.get_by_role('link', name='Kontobezogene Auskunft nach Art. 15 Abs. 1')).to_be_visible()
+            expect(page.get_by_role('link', name='Datenkopie nach Art. 15 Abs. 3 inkl. Fotos')).to_be_visible()
             expect(page.locator('#status')).to_be_empty()
             page.set_viewport_size({'width': 390, 'height': 844})
             assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')

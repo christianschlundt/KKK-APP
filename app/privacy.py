@@ -1,7 +1,10 @@
 """Owner-scoped photo storage and privacy operations. No external transmission."""
-import base64, binascii, hashlib, io, warnings, datetime
+import base64, binascii, hashlib, io, os, warnings
+from typing import Annotated
+from pydantic import Field, StringConstraints, ValidationError
 from PIL import Image, ImageOps
 from .storage import db, owner, read, generation, reset
+from .schemas import Strict
 
 class PrivacyError(ValueError): pass
 MAX_BYTES=2_000_000
@@ -52,17 +55,124 @@ def delete_photo(ident):
             c.execute('UPDATE ai_ledger SET cache_key=NULL WHERE owner=?',(u,))
         return deleted
 
-def notice():
-    return {'status':'Entwurf – Betreiberangaben vor Freigabe ergänzen','controller':None,'purposes':['Reise- und Outfitplanung','Kontoverwaltung und Sitzungsverwaltung','KI-Budgetkontrolle'],'categories':['Kontoname und ggf. bestätigte E-Mail-Adresse','Kleidungsdaten und Fotos','Reiseprofile','KI-Entwürfe einschließlich Transkripten und Nutzungsdaten'],'possible_recipients':['Hosting: Abacus.AI (vorgesehen)','RouteLLM bei bestätigten Text-, Bild- oder Audioaufrufen (nur nach Betreiberfreigabe)','Open-Meteo bei bestätigten Wetterabfragen','Optionaler SMTP-Anbieter für E-Mail-Bestätigung (Betreiberangaben ergänzen)'],'retention':'Bis Löschung; nutzerbezogene Quoten bleiben bei Daten-Reset bestehen. Konkrete Aufbewahrungsfristen und Backups noch festzulegen.','rights':['Auskunft','Berichtigung','Löschung','Einschränkung','Datenübertragbarkeit','Widerspruch','Beschwerde bei einer Aufsichtsbehörde'],'missing':['Verantwortlicher und Kontakt','Rechtsgrundlagen je Zweck','tatsächliche Empfänger und Drittlandgarantien','konkrete Löschfristen','Datenherkunft und Pflichtangaben abschließend prüfen'],'automated_decisions':'Keine Entscheidungen mit rechtlicher oder vergleichbar erheblicher Wirkung vorgesehen.'}
+class PrivacyController(Strict):
+    name: Annotated[str, StringConstraints(min_length=1, max_length=200, strip_whitespace=True)]
+    contact: Annotated[str, StringConstraints(min_length=1, max_length=300, strip_whitespace=True)]
 
-def export_all():
-    u=owner.get()
+class PrivacyPurpose(Strict):
+    purpose: Annotated[str, StringConstraints(min_length=1, max_length=200, strip_whitespace=True)]
+    legal_basis: Annotated[str, StringConstraints(min_length=1, max_length=300, strip_whitespace=True)]
+
+class PrivacyRecipient(Strict):
+    name: Annotated[str, StringConstraints(min_length=1, max_length=200, strip_whitespace=True)]
+    purpose: Annotated[str, StringConstraints(min_length=1, max_length=200, strip_whitespace=True)]
+    processing_location: Annotated[str, StringConstraints(min_length=1, max_length=200, strip_whitespace=True)]
+
+class PrivacyOperatorInfo(Strict):
+    controller: PrivacyController
+    purposes: list[PrivacyPurpose] = Field(min_length=1, max_length=16)
+    recipients: list[PrivacyRecipient] = Field(min_length=1, max_length=16)
+    retention: Annotated[str, StringConstraints(min_length=1, max_length=1500, strip_whitespace=True)]
+    data_sources: Annotated[str, StringConstraints(min_length=1, max_length=1500, strip_whitespace=True)]
+    transfer_safeguards: Annotated[str, StringConstraints(min_length=1, max_length=1500, strip_whitespace=True)]
+
+def operator_information():
+    raw = os.getenv('PRIVACY_INFO_JSON', '').strip()
+    if not raw:
+        return None, 'Betreiberangaben ergänzen.'
+    if len(raw) <= 16_000:
+        try:
+            return PrivacyOperatorInfo.model_validate_json(raw).model_dump(), None
+        except ValidationError:
+            pass
+    return None, 'Betreiberangaben ungültig. PRIVACY_INFO_JSON prüfen.'
+
+def account_information(state, photo_count, companion_count, cached_count, has_email, reservation_count):
+    info, problem = operator_information()
+    weather_records = sum(len(trip.get('weather_sources', [])) for trip in state['trips'])
+    scope = {
+        'inventory_items': len(state['items']), 'trips': len(state['trips']),
+        'clothing_photos': photo_count, 'companion_records': companion_count,
+        'verified_email': has_email, 'cached_ai_results': cached_count,
+        'weather_station_records': weather_records, 'ai_reservations': reservation_count,
+    }
+    categories = ['Kontokennung']
+    for present, title in (
+        (has_email, 'Bestätigte E-Mail-Adresse'),
+        (scope['inventory_items'], 'Kleidungsdaten'),
+        (scope['trips'], 'Reiseprofile und Packstatus'),
+        (photo_count, 'Kleidungsfotos'),
+        (companion_count, 'Gespeicherte Erklärungen zu Begleitpersonen'),
+        (weather_records, 'Gespeichertes Stationswetter'),
+        (cached_count, 'Gespeicherte KI-Ergebnisse'),
+        (reservation_count, 'KI-Reservierungen und Statusangaben'),
+    ):
+        if present:
+            categories.append(title)
+    return {
+        'status': 'Entwurf – Betreiberangaben prüfen' if problem else 'Kontobezogene Auskunft mit Betreiberangaben',
+        'controller': info['controller'] if info else None,
+        'purposes': [purpose['purpose'] for purpose in info['purposes']] if info else
+                    ['Konto und Sitzungen', 'Reise- und Outfitplanung', 'KI-Budgetkontrolle bei Aktivierung'],
+        'categories': categories,
+        'possible_recipients': ['Hosting-Betreiber', 'RouteLLM bei freigegebenen Modellaufrufen',
+                                'Open-Meteo bei aktiviertem Wetter', 'SMTP bei aktiviertem E-Mail-Dienst'],
+        'retention': info['retention'] if info else 'Löschfristen einschließlich Backups beim Betreiber erfragen.',
+        'rights': ['Auskunft', 'Berichtigung', 'Löschung', 'Einschränkung', 'Datenübertragbarkeit',
+                   'Widerspruch', 'Beschwerde bei einer Aufsichtsbehörde'],
+        'missing': [problem] if problem else [],
+        'automated_decisions': 'Keine Entscheidungen mit rechtlicher oder vergleichbar erheblicher Wirkung vorgesehen.',
+        'account_scope': scope,
+        'operator_information': info,
+        'scope_note': 'Die Angaben zum Konto beruhen auf gespeicherten App-Daten. '
+                      'Eine Reservierung belegt keine erfolgreiche Datenübertragung. '
+                      'Direkte Wetterabfragen, Anbieterprotokolle und Backups können zusätzliche Auskünfte erfordern.',
+    }
+
+def account_usage(c, user):
+    return [dict(r) for r in c.execute(
+        'SELECT month,day,task,units,status,model,input_tokens,output_tokens FROM ai_ledger WHERE quota_owner=?',
+        (user,),
+    )]
+
+def notice():
+    u = owner.get()
     with db() as c:
         c.execute('BEGIN')
-        account=c.execute('SELECT id,username FROM accounts WHERE id=?',(u,)).fetchone()
-        if account is None:raise PrivacyError('Konto fehlt.')
-        mail=c.execute('SELECT email,verified_at FROM verified_emails WHERE owner=?',(u,)).fetchone()
-        return {'account':dict(account),'verified_email':dict(mail) if mail else None,'companion_consent':[dict(r) for r in c.execute('SELECT id,alias,expires,status,share,decided_at FROM companion_consent WHERE owner=?',(u,))],'application_data':read(c,u),'photos':[{'id':r['id'],'item':r['item'],'mime':'image/jpeg','base64':base64.b64encode(r['data']).decode()} for r in c.execute('SELECT id,item,data FROM photos WHERE owner=?',(u,))],'ai_cache':[dict(r) for r in c.execute('SELECT body FROM ai_cache WHERE owner=?',(u,))],'usage_log':[dict(r) for r in c.execute('SELECT month,day,task,units,status,model,input_tokens,output_tokens FROM ai_ledger WHERE quota_owner=?',(u,))],'information':notice()}
+        if not c.execute('SELECT 1 FROM accounts WHERE id=?', (u,)).fetchone():
+            raise PrivacyError('Konto fehlt.')
+        photos = c.execute('SELECT COUNT(*) FROM photos WHERE owner=?', (u,)).fetchone()[0]
+        companions = c.execute('SELECT COUNT(*) FROM companion_consent WHERE owner=?', (u,)).fetchone()[0]
+        cached = c.execute('SELECT COUNT(*) FROM ai_cache WHERE owner=?', (u,)).fetchone()[0]
+        has_email = c.execute('SELECT 1 FROM verified_emails WHERE owner=?', (u,)).fetchone() is not None
+        reserved = c.execute('SELECT COUNT(*) FROM ai_ledger WHERE quota_owner=?', (u,)).fetchone()[0]
+        return account_information(read(c, u), photos, companions, cached, has_email, reserved)
+
+def export_all():
+    u = owner.get()
+    with db() as c:
+        c.execute('BEGIN')
+        account = c.execute('SELECT id,username FROM accounts WHERE id=?', (u,)).fetchone()
+        if account is None:
+            raise PrivacyError('Konto fehlt.')
+        mail = c.execute('SELECT email,verified_at FROM verified_emails WHERE owner=?', (u,)).fetchone()
+        companions = [dict(r) for r in c.execute(
+            'SELECT id,alias,expires,status,share,decided_at FROM companion_consent WHERE owner=?', (u,),
+        )]
+        state = read(c, u)
+        photos = [
+            {'id': row['id'], 'item': row['item'], 'mime': 'image/jpeg',
+             'base64': base64.b64encode(row['data']).decode()}
+            for row in c.execute('SELECT id,item,data FROM photos WHERE owner=?', (u,))
+        ]
+        cached = [dict(row) for row in c.execute('SELECT body FROM ai_cache WHERE owner=?', (u,))]
+        usage = account_usage(c, u)
+        return {
+            'account': dict(account), 'verified_email': dict(mail) if mail else None,
+            'companion_consent': companions, 'application_data': state,
+            'photos': photos, 'ai_cache': cached, 'usage_log': usage,
+            'information': account_information(state, len(photos), len(companions), len(cached), mail is not None, len(usage)),
+        }
 
 def delete_account():
     u=owner.get()

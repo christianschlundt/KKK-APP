@@ -265,9 +265,18 @@ def remove_photo(ident:str,body:IDs):
     if not privacy.delete_photo(ident):raise HTTPException(404,'Foto fehlt')
     return {'deleted':True}
 @app.get('/api/privacy/information')
-def privacy_information():return privacy.notice()
+def privacy_information():
+    try:
+        return privacy.notice()
+    except privacy.PrivacyError as error:
+        raise HTTPException(404, str(error)) from error
 @app.get('/api/privacy/copy')
-def privacy_copy():return JSONResponse(privacy.export_all(),headers={'Content-Disposition':'attachment; filename=KKK-Datenkopie.json'})
+def privacy_copy():
+    try:
+        body = privacy.export_all()
+    except privacy.PrivacyError as error:
+        raise HTTPException(404, str(error)) from error
+    return JSONResponse(body, headers={'Content-Disposition':'attachment; filename=KKK-Datenkopie.json'})
 @app.post('/api/privacy/delete-account')
 def privacy_delete(body:ConfirmDelete):
     if body.confirmation!='KONTO LÖSCHEN':raise HTTPException(400,'Bestätigung fehlt')

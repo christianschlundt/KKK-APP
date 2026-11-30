@@ -64,3 +64,57 @@ def test_photo_reset_during_processing(monkeypatch):
         with storage.db() as conn:conn.execute('BEGIN IMMEDIATE');storage.reset(conn)
         return data
     monkeypatch.setattr(privacy,'clean_photo',delayed);assert c.post('/api/photos',json={'item':i,'base64':image()}).status_code==400;assert not c.get('/api/photos').json()
+
+
+def test_privacy_notice_matches_copy_for_own_account(monkeypatch):
+    monkeypatch.delenv('PRIVACY_INFO_JSON', raising=False)
+    demo = client()
+    ident = item(demo)
+    photo = demo.post('/api/photos', json={'item': ident, 'base64': image()}).json()['id']
+    ai.reserve('trip_parse', 1, 'synthetic-account-usage')
+    storage.create_account('alice', 'alice-password-12345')
+    other = client('alice', 'alice-password-12345')
+
+    demo_notice = demo.get('/api/privacy/information').json()
+    assert demo_notice['controller'] is None and demo_notice['status'].startswith('Entwurf')
+    assert demo_notice['account_scope']['clothing_photos'] == 1
+    assert demo_notice['account_scope']['ai_reservations'] == 1
+    assert 'Kleidungsfotos' in demo_notice['categories']
+    copied = demo.get('/api/privacy/copy').json()
+    assert copied['information'] == demo_notice and copied['photos'][0]['id'] == photo
+
+    isolated = other.get('/api/privacy/information').json()
+    assert isolated['account_scope']['inventory_items'] == 0
+    assert isolated['account_scope']['clothing_photos'] == 0
+    assert isolated['account_scope']['ai_reservations'] == 0
+    assert isolated['categories'] == ['Kontokennung']
+    assert other.get('/api/privacy/copy').json()['photos'] == []
+
+    dump = demo.get('/api/privacy/information')
+    assert dump.headers['cache-control'] == 'no-store'
+
+
+def test_operator_privacy_information_requires_valid_fields(monkeypatch):
+    c = client()
+    settings = {
+        'controller': {'name': ' Beispielbetrieb ', 'contact': 'datenschutz@example.test'},
+        'purposes': [{'purpose': 'Reiseplanung', 'legal_basis': 'Testangabe'}],
+        'recipients': [{'name': 'Testhosting', 'purpose': 'Betrieb', 'processing_location': 'Testregion'}],
+        'retention': 'Beispiel für eine dokumentierte Löschfrist',
+        'data_sources': 'Eingaben des Kontos',
+        'transfer_safeguards': 'Beispiel für Angaben zu Transfers',
+    }
+    monkeypatch.setenv('PRIVACY_INFO_JSON', json.dumps(settings))
+    valid = c.get('/api/privacy/information').json()
+    assert valid['controller']['name'] == 'Beispielbetrieb'
+    assert valid['operator_information']['recipients'][0]['name'] == 'Testhosting'
+    assert not valid['missing']
+    assert c.get('/api/privacy/copy').json()['information'] == valid
+
+    settings['controller']['contact'] = '   '
+    settings['unexpected'] = 'synthetic-secondary-field'
+    monkeypatch.setenv('PRIVACY_INFO_JSON', json.dumps(settings))
+    invalid = c.get('/api/privacy/information')
+    assert invalid.json()['operator_information'] is None
+    assert invalid.json()['missing']
+    assert 'synthetic-secondary-field' not in invalid.text

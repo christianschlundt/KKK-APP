@@ -20,6 +20,25 @@ KKK-App verbindet einen digitalen Kleiderschrank mit Reise- und Outfitplanung un
 - Gewicht, eingegebenes Volumen und optionale Einzelmaße begrenzen die Zuordnung. Die gemeinsame räumliche Anordnung bleibt offen. Je eingepacktem Teil lässt sich eine tatsächliche Tasche festhalten. Die Offline-Liste zeigt Abweichungen und verwendet einen bestätigten Dateiimport für Häkchen. Live-Shop, KI, Wetter, SMTP und Abacus-Betrieb sind in Runde 0 ohne Live-Abnahme. Für die Vorschau synthetische Daten verwenden.
 - MIT für den eigenen Code. Die Originalgrafiken werden separat geführt. [Grafik- und Drittanbieterhinweise](ASSETS.md) · [Lizenz](LICENSE)
 
+## Kontobezogene Datenschutzauskunft
+
+Die App bietet die Auskunft nach Art. 15 Abs. 1 und eine eigene herunterladbare Datenkopie nach Abs. 3 inklusive Kleidungsfotos. Die Auskunft leitet die Kategorien aus dem aktuell gespeicherten Kontostand ab. Eine KI-Reservierung ist kein Nachweis einer erfolgreichen Anbieterübermittlung.
+
+`PRIVACY_INFO_JSON` ergänzt die überprüften Angaben des Betreibers. Für die synthetische Pitch-Demo kann der Wert leer bleiben. In die private Dienstkonfiguration gehören nur die Informationen, die den betroffenen Konten angezeigt werden sollen. Die folgende Struktur zeigt synthetische Werte. Eigene Datenstandorte, Rechtsgrundlagen, Löschfristen einschließlich Backups, Datenherkunft und Garantien vor Freigabe prüfen und eintragen.
+
+```json
+{
+  "controller": {"name": "Beispielbetrieb", "contact": "datenschutz@example.test"},
+  "purposes": [{"purpose": "Reiseplanung", "legal_basis": "Vom Betreiber geprüft und dokumentiert"}],
+  "recipients": [{"name": "Beispielhosting", "purpose": "App-Betrieb", "processing_location": "Verifizierter Speicherort"}],
+  "retention": "Veröffentlichte Löschfristen für Konto, Anbieter und Sicherungen",
+  "data_sources": "Eigene Kontoeingaben und dokumentierte Anbieterdaten",
+  "transfer_safeguards": "Ermittelte Drittlandtransfers und anwendbare Garantien"
+}
+```
+
+Die Standardkonfiguration kennzeichnet die Auskunft als Entwurf. Anbieterprotokolle und Backups können zusätzliche Auskünfte erfordern.
+
 ## Entwicklung und Prüfung
 
 ```sh

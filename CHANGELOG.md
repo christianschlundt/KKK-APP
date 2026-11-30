@@ -1,5 +1,10 @@
 # Änderungen
 
+## v0.24-pitch.10
+
+- Die getrennte Art.-15-Auskunft zeigt die gespeicherten Datenkategorien des eigenen Kontos. Die Datenkopie übernimmt die Angaben aus derselben SQLite-Lesesicht.
+- Betreiber können Verantwortlichen, Zwecke, Rechtsgrundlagen, Empfänger, Herkunft, Löschfristen und Transferangaben per privater Konfiguration hinterlegen. Fehlende oder ungültige Angaben werden als Entwurf ausgewiesen.
+
 ## v0.23-pitch.9
 
 - Verbindliche, signierte und fünf Minuten gültige Kostenfreigabe für Textmodelle. Konto, Löschgeneration, Anfrage, Modell und Betrag müssen übereinstimmen.

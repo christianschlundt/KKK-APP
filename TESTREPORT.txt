@@ -1,23 +1,19 @@
-KKK-App v0.23-pitch.9 | Runde 9 | 30.11.2026
+KKK-App v0.24-pitch.10 | Runde 10 | 30.11.2026
 
-- Python 3.13.5: 264/264 pytest-Fälle in 37,06 s. Eine bestehende
+- Python 3.13.5: 266/266 pytest-Fälle in 20,68 s. Eine bestehende
   Deprecation-Warnung des Starlette-Testclients für httpx.
-- 107 gezielte Tests für Textfreigaben, Gateway und frühere Kernfunktionen
-  bestanden. Geänderte Anfrage, Modell, Betrag, Konto, Löschgeneration
-  und Ablauf der Freigabe sperren vor der Reservierung. Wiederholungen
-  einer bereits verwendeten Freigabe rufen den simulierten Anbieter nach
-  einem Fehler kein zweites Mal auf. Cache-Ergebnisse bleiben kostenfrei.
-- Chromium/Playwright mit KI aus bestanden. Mehrstationen-/Packablauf,
-  Ist-Taschen, Rückflug, Offline-Rundlauf, Koffer Odyssee und Budgetanzeige
-  bei 0 bleiben grün. Cloud-file:// ist gesperrt. Der Test führte die
-  heruntergeladene Datei als eingelesenen Offline-Inhalt aus.
+- 67 gezielte Tests für Datenschutz, Medien, Konten, Sitzungen und
+  Einwilligungen bestanden. Neue Fälle prüfen Identität von Auskunft
+  und eingebetteter Auskunft in der Datenkopie, Nutzertrennung, Medien-
+  kopie, Accounts ohne Daten und gültige oder ungültige Betreiberangaben.
+- Chromium/Playwright: Auskunft für ein synthetisches Inventar und eine
+  Reise, KI-Reservierungen bei 0, getrennte Links für Auskunft und Kopie.
+  Reise-, Pack- und Offline-Ablauf bleiben grün. Die Cloud blockiert
+  file://. Das heruntergeladene HTML lief als Offline-Inhalt.
+- Docker-Build, Zugriffsschutz, unprivilegierter Start, Neustart und
+  SQLite-Backup/Restore bestanden. CA-Bundle nur im temporären Build-Schritt.
 - Python-/JS-/Bash-Syntax, Git-Whitespace und Gitleaks für Quellbaum und
-  Historie. Abhängigkeitspins, sechs Originalgrafiken und übrige sichere
-  Startwerte unverändert.
-- Text-API-Aufrufer müssen zu Modell und Betrag das frische quote_token
-  senden. Der frühere Schalter für optionale Quotes ist entfernt. Ein
-  Neustart verwirft offene Freigaben. Die Gültigkeit beträgt fünf Minuten.
-  Preismodelle und Abacus-Abrechnung bleiben ohne Live-Abnahme.
-- Isolierter Docker-Build und Container-Smoke bestanden, einschließlich
-  sicherer Standardwerte, Neustart und Restore. Das temporäre CA-Bundle
-  wurde nur für den Paketabruf mit aktiver TLS-Verifikation eingesetzt.
+  Historie. Die sechs PNGs, Python-Pins und KI-Standardwerte unverändert.
+- Betreiberangaben sind optional für die synthetische Demo. Vor realem
+  Betrieb sind Rechtsgrundlagen, Anbieterprotokolle, Drittlandtransfers
+  und Löschfristen einschließlich Backups durch den Betreiber zu prüfen.
