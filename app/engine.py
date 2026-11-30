@@ -39,9 +39,20 @@ def plan(items,occasions,laundry_days=(),unavailable=None,reserve_formal=False):
         choice=min(candidates(allowed,occ['dress'],occ),key=score,default=[]); ids=[i['id'] for i in choice]; used.update(ids); counts.update(ids)
         result[idx]={'occasion':occ['name'],'dress':occ['dress'],'day':day,'ids':ids,'gap':not bool(ids),'style_score':style_score(choice,occ)}
     return [result[i] for i in range(len(occasions))]
+def ordered_dimensions(row):
+    dims = row.get('dimensions_cm')
+    return sorted(dims) if dims else None
+
+def fits_dimensions(item_edges, bag_edges):
+    if item_edges is None or bag_edges is None:
+        return True
+    return all(edge <= limit for edge, limit in zip(item_edges, bag_edges))
+
 def packing(items,bags,ids,required=(),worn=(),return_flight=False):
     by_id={i['id']:i for i in items}; selected=set(ids)|set(required); worn={i for i in set(worn)&selected if i in by_id and by_id[i].get('wearable',True) and by_id[i]['category']!='other'}; unknown=sorted(selected-set(by_id)); rows=[by_id[i] for i in sorted(selected-worn) if i in by_id]; n=len(rows); m=len(bags)
     remaining={b['id']:(b.get('return_limit') or b['limit'] if return_flight else b['limit'])-b['tare'] for b in bags}; volumes={b['id']:b.get('volume_ml') for b in bags}; assigned={}; status='optimal'
+    item_edges = {row['id']: ordered_dimensions(row) for row in rows}
+    bag_edges = {bag['id']: ordered_dimensions(bag) for bag in bags}
     if n and m:
         # lexicographic priority via integer coefficients: required count, total count, then hand luggage weight.
         mat=lil_matrix((n+2*m,n*m)); upper=np.array([1]*n+list(remaining.values())+[v if v is not None else 1e12 for v in volumes.values()],dtype=float); cost=[]; cap=[]
@@ -49,18 +60,26 @@ def packing(items,bags,ids,required=(),worn=(),return_flight=False):
         for k,i in enumerate(rows):
             for j,b in enumerate(bags):
                 x=k*m+j; mat[k,x]=1; mat[n+j,x]=i['grams']; mat[n+m+j,x]=i.get('volume_ml') or 0
-                cost.append(-(tie_max+(mandatory if i['id'] in required else 0)+(i['grams'] if b['kind'] in ('hand','personal') else 0))); cap.append(1)
+                cost.append(-(tie_max+(mandatory if i['id'] in required else 0)+(i['grams'] if b['kind'] in ('hand','personal') else 0)))
+                cap.append(int(fits_dimensions(item_edges[i['id']], bag_edges[b['id']])))
         r=milp(np.array(cost,dtype=float),integrality=np.ones(n*m),bounds=Bounds(np.zeros(n*m),np.array(cap)),constraints=LinearConstraint(mat.tocsr(),-np.inf,upper),options={'time_limit':2.0,'mip_rel_gap':0.0})
         status='optimal' if r.status==0 else 'time_limit_or_solver_error'
         if r.x is not None:
             for k,i in enumerate(rows):
                 for j,b in enumerate(bags):
-                    if r.x[k*m+j]>.5 and remaining[b['id']]>=i['grams'] and (volumes[b['id']] is None or volumes[b['id']]>=(i.get('volume_ml') or 0)):
+                    if cap[k*m+j] and r.x[k*m+j]>.5 and remaining[b['id']]>=i['grams'] and (volumes[b['id']] is None or volumes[b['id']]>=(i.get('volume_ml') or 0)):
                         assigned[i['id']]=b['id']; remaining[b['id']]-=i['grams'];
                         if volumes[b['id']] is not None: volumes[b['id']]-=i.get('volume_ml') or 0
                         break
     elif n: status='no_bags'
-    return {'assigned':assigned,'worn':sorted(worn & set(by_id)),'unplaced':sorted((selected-worn-set(assigned))|set(unknown)),'remaining':remaining,'volume_remaining_ml':volumes,'volume_checked':bool(bags) and all(b.get('volume_ml') is not None for b in bags) and all(i.get('volume_ml') is not None for i in rows),'solver_status':status,'volume_note':'Volumensumme, keine geometrische Passformprüfung; fehlende Maße nicht als sicher interpretieren.'}
+    dimensions_unchecked = sorted(item for item, bag in assigned.items()
+                                  if item_edges[item] is None or bag_edges[bag] is None)
+    dimensions_too_large = sorted(item for item, edges in item_edges.items()
+                                  if edges is not None and bag_edges and all(bag_edges.values())
+                                  and not any(fits_dimensions(edges, limit) for limit in bag_edges.values()))
+    return {'assigned':assigned,'worn':sorted(worn & set(by_id)),'unplaced':sorted((selected-worn-set(assigned))|set(unknown)),'remaining':remaining,'volume_remaining_ml':volumes,'volume_checked':bool(bags) and all(b.get('volume_ml') is not None for b in bags) and all(i.get('volume_ml') is not None for i in rows),'solver_status':status,
+            'volume_note':'Volumensumme und Einzelmaße ergeben keine Aussage über die gemeinsame räumliche Anordnung.',
+            'dimensions_unchecked':dimensions_unchecked,'dimensions_too_large':dimensions_too_large}
 def rescue(items,occasions,actual,excluded=(),laundry_days=(),unavailable=None):
     return plan([i for i in items if i['id'] in actual and i['id'] not in excluded],occasions,laundry_days,unavailable)
 def omit(items,outfits,removed):

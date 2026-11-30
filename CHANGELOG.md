@@ -1,5 +1,11 @@
 # Änderungen
 
+## v0.18-pitch.4
+
+- Optionale Packmaße für Kleidungsstücke und Utensilien sowie Innenmaße je Tasche. Die Zuordnung berücksichtigt Einzelmaße und Drehungen um 90 Grad.
+- Browser und Offline-Plan zeigen fehlende Maße sowie Teile, die in keine vollständig vermessene Tasche passen. Gewicht, Volumen und Maße werden getrennt geprüft.
+- Tests für unbekannte oder zu große Maße, Eingabevalidierung, mehrtaschigen Browserablauf und Speicherung nach Containerneustart beziehungsweise Restore.
+
 ## v0.17-pitch.3
 
 - Reproduzierbarer Docker-Smoke-Test mit unprivilegiertem Start, verweigertem anonymen Zugriff, Budget 0, Neustart und SQLite-Wiederherstellung in neuem Volume.

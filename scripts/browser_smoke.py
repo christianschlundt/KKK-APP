@@ -14,7 +14,16 @@ with tempfile.TemporaryDirectory() as tmp:
             except OSError:time.sleep(.1)
         with sync_playwright() as w:
             browser=w.chromium.launch(executable_path=os.getenv('CHROMIUM_BIN','/usr/bin/chromium'),args=['--no-sandbox']);ctx=browser.new_context(http_credentials={'username':'demo','password':pw},accept_downloads=True);page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.goto(url);page.get_by_role('button',name='Beispielkleidung anlegen').click();page.locator('#items .pill').last.wait_for();assert page.locator('#items .pill').count()==6
+            item_form = page.locator('#item')
+            item_form.get_by_label('Bezeichnung').fill('Packbeutel')
+            item_form.get_by_label('Kategorie').select_option('other')
+            item_form.get_by_label('Gewicht (g)', exact=True).fill('329')
+            item_form.get_by_label('Packmaß L × B × H (cm)').fill('30 × 22 × 4')
+            item_form.get_by_role('button', name='Teil hinzufügen').click()
+            expect(page.locator('#items .pill').filter(has_text='Packbeutel')).to_be_visible()
+
             form = page.locator('#trip-form')
+            form.locator('#required-items').select_option(label='Packbeutel')
             form.locator('[name=destination]').fill('Paris')
             form.locator('[name=start]').fill('2027-01-01')
             form.locator('[name=end]').fill('2027-01-03')
@@ -23,6 +32,7 @@ with tempfile.TemporaryDirectory() as tmp:
             form.locator('[name=extra_activities]').fill('1; Museum; casual')
             first_bag = form.get_by_role('group', name='Tasche 1')
             first_bag.get_by_label('Rückfluglimit (g)').fill('1000')
+            first_bag.get_by_label('Innenmaß L × B × H (cm)').fill('50 × 20 × 10')
             form.get_by_role('group', name='Tasche 2').get_by_role('button', name='Tasche entfernen').click()
             expect(first_bag.get_by_role('button', name='Tasche entfernen')).to_be_disabled()
             form.get_by_role('button', name='Tasche hinzufügen').click()
@@ -30,18 +40,25 @@ with tempfile.TemporaryDirectory() as tmp:
             second_bag.get_by_label('Hinfluglimit (g)').fill('5500')
             second_bag.get_by_label('Leergewicht (g)').fill('300')
             second_bag.get_by_label('Rückfluglimit (g)').fill('300')
+            second_bag.get_by_label('Innenmaß L × B × H (cm)').fill('35 × 25 × 10')
             form.get_by_role('button', name='Tasche hinzufügen').click()
             third_bag = form.get_by_role('group', name='Tasche 3')
             third_bag.get_by_label('Gepäckart').select_option('personal')
             third_bag.get_by_label('Hinfluglimit (g)').fill('1000')
             third_bag.get_by_label('Leergewicht (g)').fill('100')
             third_bag.get_by_label('Rückfluglimit (g)').fill('100')
+            third_bag.get_by_label('Innenmaß L × B × H (cm)').fill('20 × 10 × 5')
             page.get_by_role('button', name='Outfitvorschlag berechnen').click()
             expect(page.get_by_text('Tag 0 · Paris · Stadtbummel', exact=False)).to_be_visible()
             expect(page.get_by_text('Tag 1 · Lyon · Museum', exact=False)).to_be_visible()
             expect(page.get_by_text('Tag 2 · Lyon · Abendessen', exact=False)).to_be_visible()
             page.get_by_role('button', name='Handgepäck-Vorschau').click()
-            page.get_by_role('button', name='Outfits freigeben').click()
+            with page.expect_response(lambda response: response.url.endswith('/approve')) as approved:
+                page.get_by_role('button', name='Outfits freigeben').click()
+            plan = approved.value.json()
+            measured = next(item['id'] for item in plan['items_snapshot'] if item['name'] == 'Packbeutel')
+            assert plan['packing']['assigned'][measured] == 'hand-2'
+            assert measured not in plan['packing']['dimensions_unchecked']
             page.get_by_role('button', name='Offline-Packliste speichern').wait_for()
             card = page.locator('.trip-card')
             for label in ('Handgepäck 1', 'Handgepäck 2', 'Persönlicher Gegenstand 1'):
@@ -89,5 +106,5 @@ with tempfile.TemporaryDirectory() as tmp:
             assert not errors, errors
             browser.close()
             mode = 'eingelesenes HTML' if os.getenv('OFFLINE_TEST_SET_CONTENT') == '1' else 'file://'
-            print(f'Browser-E2E bestanden: Anmeldung, Inventar, mehrere Stationen, drei Taschen, Hin-/Rückfluglimits, Freigabe, Packstatus, Offline-Rundlauf ({mode}), 48h-Simulation, Mobilbreite.')
+            print(f'Browser-E2E bestanden: Anmeldung, Inventar, mehrere Stationen, drei Taschen, Hin-/Rückfluglimits, Einzelmaße, Freigabe, Packstatus, Offline-Rundlauf ({mode}), 48h-Simulation, Mobilbreite.')
     finally:p.terminate();p.wait(timeout=10)

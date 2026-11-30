@@ -1,8 +1,12 @@
 from pydantic import BaseModel,Field,model_validator,ConfigDict
-from typing import Literal
+from typing import Annotated, Literal
 from datetime import date
 class Strict(BaseModel): model_config=ConfigDict(extra='forbid')
+DimensionCm = Annotated[float, Field(gt=0, le=300, allow_inf_nan=False, strict=True)]
+PackDimensions = tuple[DimensionCm, DimensionCm, DimensionCm]
+
 class Item(Strict):
+    dimensions_cm: PackDimensions | None = None
     name:str=Field(min_length=1,max_length=100); category:Literal['top','bottom','shoes','dress','outer','other']; grams:int=Field(gt=0,le=50000); source:Literal['measured','product','estimate']; formal:bool=False
     color:str=Field(default='',max_length=40); pattern:Literal['plain','stripe','check','print','unknown']='unknown'; style:Literal['casual','business','sport','beach','any']='any'; min_temp:float=Field(default=-30,ge=-60,le=60); max_temp:float=Field(default=50,ge=-60,le=70); rainproof:bool=False; wears:int=Field(default=30,ge=1,le=100); preference:int=Field(default=0,ge=-5,le=5); volume_ml:int|None=Field(default=None,gt=0,le=1000000); wearable:bool=True
     @model_validator(mode='after')
@@ -12,6 +16,7 @@ class Item(Strict):
 class Occasion(Strict):
     name:str=Field(min_length=1,max_length=100); dress:Literal['casual','formal']='casual'; day:int=Field(default=0,ge=0,le=365); temperature:float|None=Field(default=None,ge=-60,le=70); rain:bool=False; style:Literal['casual','business','sport','beach','any']='any'
 class Bag(Strict):
+    dimensions_cm: PackDimensions | None = None
     id:str=Field(min_length=1,max_length=40); kind:Literal['hand','checked','personal']; limit:int=Field(gt=0,le=50000); tare:int=Field(ge=0,le=50000); volume_ml:int|None=Field(default=None,gt=0,le=1000000); return_limit:int|None=Field(default=None,gt=0,le=50000)
     @model_validator(mode='after')
     def valid(self):

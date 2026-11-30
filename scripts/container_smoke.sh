@@ -64,9 +64,13 @@ assert not usage['enabled']
 assert usage['calls'] == usage['monthly_limit'] == usage['daily_limit'] == 0
 
 item_name = 'Synthetisches Testteil'
+dimensions = [30, 22, 4]
 if sys.argv[1] == 'seed':
-    request('/api/items', payload={'name': item_name, 'category': 'top', 'grams': 100, 'source': 'measured'})
-assert [item['name'] for item in request('/api/state')['items']] == [item_name]
+    request('/api/items', payload={'name': item_name, 'category': 'top', 'grams': 100,
+                                   'source': 'measured', 'dimensions_cm': dimensions})
+items = request('/api/state')['items']
+assert [item['name'] for item in items] == [item_name]
+assert items[0]['dimensions_cm'] == dimensions
 PY
 }
 

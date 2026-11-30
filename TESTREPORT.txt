@@ -1,21 +1,21 @@
-KKK-App v0.17-pitch.3 | Runde 3 | 30.11.2026
+KKK-App v0.18-pitch.4 | Runde 4 | 30.11.2026
 
-- Python 3.13.5: 246/246 pytest-Fälle in 19,99 s. Eine bestehende
+- Python 3.13.5: 252/252 pytest-Fälle in 16,01 s. Eine bestehende
   Deprecation-Warnung des Starlette-Testclients für httpx.
-- Chromium/Playwright: zwei Stationen, drei Taschen, getrennte Hin- und
-  Rückfluglimits, Freigabe, Packstatus, Offline-Import, 48h und 390 px geprüft.
-  file:// bleibt in dieser Cloud gesperrt. Die heruntergeladene HTML-Datei lief
-  als eingelesener Inhalt im Offline-Kontext.
-- Docker-Build mit dem veröffentlichten Dockerfile und temporärem CA-Bundle
-  als BuildKit-Secret bestanden. TLS-Prüfung aktiv.
-- Container-Smoke lokal bestanden. Laufzeit als unprivilegierter Nutzer,
-  kein Netz außerhalb des Containers, HTTP 401 anonym, Betreiberanmeldung,
-  Preflight, KI aus und Budget 0, synthetisches Testteil, Neustart, Persistenz
-  auf benanntem Volume, SQLite-Backup mit Integritätsprüfung und Restore in
-  frischem Volume wurden geprüft. Der alte lokale Speicherblocker ist beseitigt.
-- Vollständiger PyPI-Audit für alle 28 Pins ohne bekannte Treffer.
-- JS-Syntax, Python-Kompilierung, Bash-Syntax, Git-Whitespace und Gitleaks für
-  Quellbaum und Historie bestanden. Sechs Original-PNGs unverändert.
-- GitHub Actions enthält neu einen Container-Job. Edge, HTTPS und Livebetrieb
-  bei Abacus sowie echte Wetter-, KI- und SMTP-Aufrufe bleiben separat offen.
-  Basisimage und Browser-Binärdateien wurden nicht gesondert gescannt.
+- Sechs neue Testfälle für gedrehte Einzelstücke, vollständig zu große Teile,
+  unbekannte Taschenmaße sowie Länge, Wertebereich und Typ der Maßangaben.
+- Chromium/Playwright: gemessenes Pflichtstück aus dem Inventar erfasst und
+  ausschließlich der passenden Tasche zugeordnet. Mehrstationenreise,
+  getrennte Fluglimits, Freigabe, Packstatus, Offline-Rundlauf, 48h und
+  Layout bei 390 px bestanden. file:// ist im Cloud-Browser gesperrt.
+  Das heruntergeladene HTML wurde ohne Netzwerk als Inhalt ausgeführt.
+- Docker-Build und Container-Smoke bestanden. Das gemessene synthetische
+  Testteil blieb mit seinen Maßen nach Neustart und SQLite-Restore erhalten.
+  Der Build nutzte ein temporäres CA-Bundle bei aktiver TLS-Prüfung.
+- Python-Kompilierung, Node-Syntax, Bash-Syntax, Git-Whitespace und Gitleaks
+  für Quellbaum und Historie bestanden. Abhängigkeitspins, sichere Defaults
+  und alle sechs Original-PNGs unverändert. Frischer PyPI-Scan aus Runde 3.
+- Die Einzelmaßprüfung erlaubt 90-Grad-Drehungen. Fehlende Maße werden
+  ausgewiesen. Volumengrenzen verwenden separat gepflegte Volumenwerte.
+  Gemeinsame räumliche Anordnung, tatsächlicher Abacus-Betrieb und
+  Live-Anbieter sind weiter offen.

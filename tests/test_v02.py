@@ -164,3 +164,36 @@ def test_gallery_api_and_omit():
     c.post(base+'/approve',json={'ids':[]});r=c.post(base+'/gallery-preview',json={'task':'gallery','confirmed':True,'count':10});assert r.status_code==200 and len(r.json()['scenes'])==10
     assert c.post(base+'/gallery-preview',json={'task':'gallery','confirmed':True,'reference_ids':['x'],'count':10}).status_code==409
     r=c.post(base+'/simulate',json={'mode':'omit','item':ids[0]});assert r.status_code==200;assert r.json()['net_planned_savings_grams']==300 and r.json()['alternatives'][0]['gap']
+
+
+def test_measured_part_uses_fitting_rotated_bag():
+    item = it('shirt', dimensions_cm=[30, 22, 4])
+    bags = [
+        bag('narrow', dimensions_cm=[50, 20, 10]),
+        bag('rotated', dimensions_cm=[10, 35, 25]),
+    ]
+    packed = engine.packing([item], bags, ['shirt'])
+    assert packed['assigned'] == {'shirt': 'rotated'}
+    assert packed['dimensions_unchecked'] == []
+    assert packed['dimensions_too_large'] == []
+
+
+def test_oversized_item_and_missing_dimensions():
+    item = it('garment', dimensions_cm=[60, 20, 3])
+    narrow = bag('narrow', dimensions_cm=[50, 30, 10])
+    packed = engine.packing([item], [narrow], ['garment'], required=['garment'])
+    assert packed['unplaced'] == packed['dimensions_too_large'] == ['garment']
+    assert not packed['assigned']
+
+    unknown = bag('unmeasured')
+    packed = engine.packing([item], [narrow, unknown], ['garment'])
+    assert packed['assigned'] == {'garment': 'unmeasured'}
+    assert packed['dimensions_unchecked'] == ['garment']
+    assert packed['dimensions_too_large'] == []
+
+
+@pytest.mark.parametrize('dimensions', [[12, 4], [12, 4, 0], [301, 4, 5], [12, 4, True]])
+def test_invalid_dimensions_rejected_by_item_api(dimensions):
+    payload = {'name': 'Messstück', 'category': 'other', 'grams': 40,
+               'source': 'measured', 'dimensions_cm': dimensions}
+    assert client().post('/api/items', json=payload).status_code == 422

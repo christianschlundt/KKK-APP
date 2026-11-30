@@ -21,12 +21,24 @@ def page(t):
         out.append(f'<h2>{title} {counts[kind]}</h2>')
         out.append(f'<p>Hinflug {weight} / {b["limit"]} g · Rückflug bei gleicher Belegung '
                    f'{weight} / {return_limit} g · Leergewicht {b["tare"]} g</p>')
+        if b.get('dimensions_cm'):
+            size = ' × '.join(f'{value:g}' for value in b['dimensions_cm'])
+            out.append(f'<p>Innenmaß {size} cm</p>')
         if weight > return_limit:
             out.append(f'<p>Rückflug: {weight - return_limit} g über dem Limit.</p>')
         for ident,bag in p['assigned'].items():
             if bag!=b['id']:continue
             i=items[ident];checked=' checked' if ident in t['actual'] else '';label=i['name']+' · '+str(i['grams'])+' g'+(' (Schätzung)' if i['source']=='estimate' else '')
             out.append(f'<label><input type="checkbox" value="{escape(ident,quote=True)}"{checked}> {escape(label)}</label>')
+    for label, ids in (
+        ('Einzelmaß offen', p.get('dimensions_unchecked', [])),
+        ('Für bekannte Taschenmaße zu groß', p.get('dimensions_too_large', [])),
+    ):
+        if ids:
+            names = ', '.join(items[item]['name'] for item in ids if item in items)
+            out.append(f'<p>{label}: {escape(names)}</p>')
+    if 'dimensions_unchecked' in p:
+        out.append('<p>Die Einzelmaßprüfung bewertet jede Tasche und jedes Teil separat. Die gemeinsame Anordnung bleibt offen.</p>')
     for label,ids in [('Getragen',p.get('worn',[])),('Nicht untergebracht',p['unplaced'])]:out.append('<p>'+label+': '+escape(', '.join(items[i]['name'] for i in ids if i in items))+'</p>')
     out.append('<button id="save" type="button">Packstatus als JSON speichern</button><script>'+SCRIPT+'</script></body></html>');return ''.join(out)
 
