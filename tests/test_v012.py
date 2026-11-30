@@ -11,12 +11,50 @@ def test_consent_flow(monkeypatch):
 
 def test_consent_disabled():assert client().post('/api/consent',json={'alias':'Gast'}).status_code==404
 
+def prepare_recovery_email(monkeypatch):
+    monkeypatch.setenv('RECOVERY_EMAIL_ENABLED', '1')
+    sent = []
+    monkeypatch.setattr(email_verify, 'send_code', lambda addr, code, rec: sent.append((addr, code, rec)))
+    user = storage.create_account('alice', 'old-password-long')
+    with storage.db() as c:
+        c.execute('INSERT INTO verified_emails VALUES (?,?,?)', (user, 'alice@example.test', 1))
+    return user, sent
+
 def test_email_recovery(monkeypatch):
-    sent=[];monkeypatch.setattr(email_verify,'send_code',lambda addr,code,rec:sent.append((addr,code,rec)))
-    with storage.db() as c:c.execute('INSERT INTO accounts VALUES(?,?,?,0)',('abc','alice',storage.password_hash('old-password-long')));c.execute('INSERT INTO verified_emails VALUES(?,?,?)',('abc','alice@example.com',1))
-    assert recovery.request_email('missing')==recovery.request_email('alice');assert len(sent)==1 and sent[0][2]
-    recovery.request_email('alice');assert len(sent)==1
-    recovery.redeem(sent[0][1],'new-password-long');assert storage.authenticate('alice','new-password-long')=='abc'
+    user, sent = prepare_recovery_email(monkeypatch)
+    tasks = []
+
+    def schedule(handler, *args):
+        tasks.append((handler, args))
+
+    assert recovery.request_email('missing', schedule) == recovery.request_email('alice', schedule)
+    recovery.request_email('alice', schedule)
+    assert len(tasks) == 1 and not sent
+    handler, args = tasks[0]
+    handler(*args)
+    assert len(sent) == 1 and sent[0][2]
+    recovery.redeem(sent[0][1], 'new-password-long')
+    assert storage.authenticate('alice', 'new-password-long') == user
+
+def test_recovery_endpoint_retains_generic_response(monkeypatch):
+    _, sent = prepare_recovery_email(monkeypatch)
+    c = browser()
+    known = c.post('/api/recover-email', json={'username': 'alice'})
+    unknown = c.post('/api/recover-email', json={'username': 'missing'})
+    assert known.status_code == unknown.status_code == 200
+    assert known.json() == unknown.json()
+    assert len(sent) == 1
+
+def test_recovery_email_is_dropped_after_revocation(monkeypatch):
+    user, sent = prepare_recovery_email(monkeypatch)
+    tasks = []
+    recovery.request_email('alice', lambda handler, *args: tasks.append((handler, args)))
+    assert len(tasks) == 1
+    with storage.db() as c:
+        c.execute('DELETE FROM accounts WHERE id=?', (user,))
+    handler, args = tasks[0]
+    handler(*args)
+    assert not sent
 
 def test_provenance_gate(setup,monkeypatch):
     c,tid=setup;calls=mock(monkeypatch);monkeypatch.setenv('REQUIRE_SIGNED_PROVENANCE','1');assert c.post('/api/image-preview/'+tid,json=body()).status_code==409;assert not calls

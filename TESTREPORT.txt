@@ -1,19 +1,19 @@
-KKK-App v0.24-pitch.10 | Runde 10 | 30.11.2026
+KKK-App v0.25-pitch.11 | Runde 11 | 30.11.2026
 
-- Python 3.13.5: 266/266 pytest-Fälle in 20,68 s. Eine bestehende
+- Python 3.13.5: 268/268 pytest-Fälle in 30,85 s. Eine bestehende
   Deprecation-Warnung des Starlette-Testclients für httpx.
-- 67 gezielte Tests für Datenschutz, Medien, Konten, Sitzungen und
-  Einwilligungen bestanden. Neue Fälle prüfen Identität von Auskunft
-  und eingebetteter Auskunft in der Datenkopie, Nutzertrennung, Medien-
-  kopie, Accounts ohne Daten und gültige oder ungültige Betreiberangaben.
-- Chromium/Playwright: Auskunft für ein synthetisches Inventar und eine
-  Reise, KI-Reservierungen bei 0, getrennte Links für Auskunft und Kopie.
-  Reise-, Pack- und Offline-Ablauf bleiben grün. Die Cloud blockiert
-  file://. Das heruntergeladene HTML lief als Offline-Inhalt.
-- Docker-Build, Zugriffsschutz, unprivilegierter Start, Neustart und
-  SQLite-Backup/Restore bestanden. CA-Bundle nur im temporären Build-Schritt.
-- Python-/JS-/Bash-Syntax, Git-Whitespace und Gitleaks für Quellbaum und
-  Historie. Die sechs PNGs, Python-Pins und KI-Standardwerte unverändert.
-- Betreiberangaben sind optional für die synthetische Demo. Vor realem
-  Betrieb sind Rechtsgrundlagen, Anbieterprotokolle, Drittlandtransfers
-  und Löschfristen einschließlich Backups durch den Betreiber zu prüfen.
+- 54 gezielte Fälle für Wiederherstellung, Konten, Sitzungen und
+  Nachbarfunktionen bestanden. E-Mail-Aufträge werden separat ausgeführt.
+  Generische Antwort, bestehender Cooldown, gültige Code-Einlösung und
+  verworfene Zustellung nach Kontolöschung sind getestet. SMTP simuliert.
+- Chromium/Playwright im geschützten Standardprofil mit Wiederherstellung
+  und SMTP aus. Reise- und Packablauf einschließlich Offline, Maße, Ist,
+  Rückflug und 390 px bestanden. Cloud-file:// bleibt gesperrt. Das
+  heruntergeladene HTML lief als Offline-Inhalt.
+- Docker-Build und Container-Smoke mit Preflight, unprivilegiertem Start,
+  Restart, SQLite-Volume und Restore bestanden. CA-Bundle temporär, TLS aktiv.
+- Neuer PyPI-Audit für alle 28 unveränderten Pins ohne bekannte Treffer.
+  Python-, JS-, Bash- und Git-Prüfungen, Gitleaks und sechs PNGs geprüft.
+- Die Antwort wartet nicht auf SMTP. Das Nachverfolgen verbleibender
+  Timing-Unterschiede, Ausfälle nach bereits begonnenem Versand und echte
+  SMTP-Abnahme sind für einen Betreiberpilot separat zu prüfen.

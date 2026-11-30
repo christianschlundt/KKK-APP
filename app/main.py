@@ -1,6 +1,6 @@
 import os,secrets,uuid,base64,datetime,json
 from pathlib import Path
-from fastapi import FastAPI,HTTPException,Request
+from fastapi import BackgroundTasks,FastAPI,HTTPException,Request
 from fastapi.responses import JSONResponse,FileResponse
 from fastapi.staticfiles import StaticFiles
 from .storage import db,read,write,owner,authenticate,generation,set_actual_bag,reset as reset_data
@@ -582,9 +582,10 @@ class RecoveryEmail(BaseModel):
     model_config=ConfigDict(extra='forbid')
     username:str=Field(min_length=1,max_length=80)
 @app.post('/api/recover-email')
-def recover_email(body:RecoveryEmail):
-    if os.getenv('RECOVERY_ENABLED')!='1' or os.getenv('RECOVERY_EMAIL_ENABLED')!='1':raise HTTPException(404)
-    return recovery.request_email(body.username)
+def recover_email(body: RecoveryEmail, background: BackgroundTasks):
+    if os.getenv('RECOVERY_ENABLED') != '1' or os.getenv('RECOVERY_EMAIL_ENABLED') != '1':
+        raise HTTPException(404)
+    return recovery.request_email(body.username, background.add_task)
 class ConsentCreate(BaseModel):
     model_config=ConfigDict(extra='forbid')
     alias:str=Field(min_length=1,max_length=80)

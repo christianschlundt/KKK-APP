@@ -1,5 +1,10 @@
 # Änderungen
 
+## v0.25-pitch.11
+
+- Optionale E-Mail-Wiederherstellung antwortet generisch und verarbeitet SMTP separat.
+- Vor dem Versand werden Konto, bestätigte Adresse und Code erneut geprüft. Eine Löschung vor der Verarbeitung verwirft den vorbereiteten Versand.
+
 ## v0.24-pitch.10
 
 - Die getrennte Art.-15-Auskunft zeigt die gespeicherten Datenkategorien des eigenen Kontos. Die Datenkopie übernimmt die Angaben aus derselben SQLite-Lesesicht.
