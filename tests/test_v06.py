@@ -145,3 +145,46 @@ def test_actual_bag_moves_are_persistent_and_guarded(trip):
     assert c.post(url, json={'checked': True, 'plan_revision': revision}).json()['bag'] == target
     assert c.post(url, json={'checked': False, 'plan_revision': revision}).json()['bag'] is None
     assert c.post(url, json={'checked': True, 'plan_revision': revision}).json()['bag'] == planned
+
+def test_odyssey_uses_checked_items_and_their_actual_bags(trip):
+    c, _, ids, body = trip
+    bags = [{'id': kind, 'kind': kind, 'limit': 3000, 'tare': 100}
+            for kind in ('hand', 'personal', 'checked')]
+    worn = ids[2]
+    shoes = ids[3]
+    created = c.post('/api/trips', json={**body, 'bags': bags, 'worn': [worn]})
+    assert created.status_code == 200
+    tid = created.json()['id']
+    url = f'/api/trips/{tid}'
+    saved = c.post(url + '/approve', json={'ids': []}).json()
+    plan = saved['packing']['assigned']
+    revision = c.get('/api/state').json()['pack_plan_revisions'][tid]
+    actual = {'mode': 'odyssey', 'duration': '48h', 'luggage_source': 'actual'}
+    empty = c.post(url + '/simulate', json=actual).json()
+    assert empty['available_ids'] == [worn]
+    assert empty['outfits'][0]['gap']
+
+    for item in plan:
+        assert c.post(f'{url}/actual/{item}', json={'checked': True, 'plan_revision': revision}).status_code == 200
+    packed = c.post(url + '/simulate', json=actual).json()
+    assert {worn, shoes} <= set(packed['available_ids'])
+    assert len(packed['outfits']) == 1 and not packed['outfits'][0]['gap']
+
+    def move(source, target):
+        return c.post(f'{url}/actual/{shoes}/bag', json={
+            'plan_revision': revision, 'from_bag': source, 'to_bag': target,
+        })
+
+    assert move(plan[shoes], 'checked').status_code == 200
+    full_trip = c.post(url + '/simulate', json={**actual, 'duration': 'all'}).json()
+    assert shoes not in full_trip['available_ids']
+    assert worn in full_trip['available_ids']
+    assert len(full_trip['outfits']) == 2 and all(outfit['gap'] for outfit in full_trip['outfits'])
+    planned = c.post(url + '/simulate', json={'mode': 'odyssey', 'duration': 'all'}).json()
+    assert shoes in planned['available_ids']
+    assert not any(outfit['gap'] for outfit in planned['outfits'])
+
+    assert move('checked', 'personal').status_code == 200
+    personal = c.post(url + '/simulate', json=actual).json()
+    assert shoes in personal['available_ids']
+    assert not personal['outfits'][0]['gap']

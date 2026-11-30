@@ -1,5 +1,10 @@
 # Änderungen
 
+## v0.21-pitch.7
+
+- Koffer Odyssee berechnet 48 Stunden oder die gesamte Reise mit geplanter oder bestätigter Handgepäckbelegung.
+- Der Ist-Modus berücksichtigt die tatsächlich gewählte Tasche und weist die verfügbaren Teile aus.
+
 ## v0.20-pitch.6
 
 - Tatsächliche Tasche für jedes als gepackt markierte Teil wählen. Die geplante Zuordnung bleibt erhalten.

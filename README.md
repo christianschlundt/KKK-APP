@@ -6,7 +6,7 @@ KKK-App verbindet einen digitalen Kleiderschrank mit Reise- und Outfitplanung un
 | --- | --- |
 | Kombi Plus | Vergleicht bis zu zwei zusätzliche Stücke anhand manuell erfasster Angebote und eines Budgets. |
 | Pack or Pass | Zeigt Ersatzoutfits und den Gewichtseffekt, wenn ein Stück zu Hause bleibt. |
-| Koffer Odyssee | Simuliert 48 Stunden oder die gesamte Reise anhand der geplanten Handgepäckbelegung. |
+| Koffer Odyssee | Simuliert 48 Stunden oder die gesamte Reise anhand der geplanten oder bestätigten Handgepäckbelegung. |
 | Outfit Rescue | Plant die Restreise aus den abgehakten oder getragenen Sachen neu und berücksichtigt angegebene Wiederverfügbarkeit. |
 | Souvenirzwiebel | Berechnet tragbare Schichten und verbleibendes Übergewicht im Gepäckmodell. |
 | Fake it till you make it | Plant bis zu 20 Szenen. Die KI-Bildvorschau bleibt im Pitch-Profil gesperrt. |

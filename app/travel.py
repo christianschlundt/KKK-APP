@@ -59,6 +59,15 @@ def preview(t):
     ids={i for o in t['outfits'] for i in o['ids']}|set(t.get('worn',[]))
     return engine.packing(t['items_snapshot'],t['bags'],ids,t['required'],t.get('worn',[]))
 
+def available_hand_items(trip, actual_only):
+    hand_bags = {bag['id'] for bag in trip['bags'] if bag['kind'] in ('hand', 'personal')}
+    assigned = trip['packing']['assigned']
+    if actual_only:
+        actual_bags = trip.get('actual_bags', {})
+        assigned = {item: actual_bags.get(item, assigned[item]) for item in trip['actual'] if item in assigned}
+    hand_items = {item for item, bag in assigned.items() if bag in hand_bags}
+    return hand_items | set(trip.get('worn', []))
+
 def return_preview(trip):
     outbound = trip['packing']
     assigned = outbound['assigned']

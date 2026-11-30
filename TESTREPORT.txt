@@ -1,23 +1,21 @@
-KKK-App v0.20-pitch.6 | Runde 6 | 30.11.2026
+KKK-App v0.21-pitch.7 | Runde 7 | 30.11.2026
 
-- Python 3.13.5: 255/255 pytest-Fälle in 31,80 s. Eine unveränderte
+- Python 3.13.5: 256/256 pytest-Fälle in 26,22 s. Eine bestehende
   Deprecation-Warnung des Starlette-Testclients für httpx.
-- 37 gezielte Tests für Reise- und Offline-Funktionen bestanden. Der neue
-  Regressionsfall belegt Taschenwechsel nach Abhaken, Wiederholung, Schutz
-  vor veralteten Wechseln, Nutzertrennung, unveränderten Hinflugplan sowie
-  Erhalt und Entfernen der Abweichung beim Offline- bzw. Online-Ändern.
-- Chromium/Playwright: tatsächliche Tasche geändert, Offline-Export zeigt
-  die Abweichung, bestätigter Häkchen-Import bewahrt sie. Reise mit zwei
-  Stationen, Einzelmaße, Rückflug-Vorschau, 48h und 390 px bleiben grün.
-  file:// ist im Cloud-Browser gesperrt. HTML lief als Offline-Inhalt.
-- Docker-Build und unprivilegierter Container-Smoke bestanden. Die
-  tatsächliche Tasche blieb neben der abweichenden Plan-Tasche nach
-  Neustart und SQLite-Restore in frischem Volume erhalten. Die neue
-  Tabelle wird automatisch angelegt. Altbestände ohne Abweichung bleiben
-  bei der geplanten Tasche, wenn das Teil als gepackt markiert ist.
-- Python-, JS-, Bash- und Git-Prüfungen sowie Gitleaks für Quellbaum und
-  Historie bestanden. Alle sechs PNGs, Pins und sichere Defaults unverändert.
-  Der vollständige Python-Abhängigkeitsaudit steht in Runde 3.
-- Offline-Dateien importieren Packhäkchen. Änderungen an Ist-Taschen werden
-  online gespeichert und in der Datei angezeigt. Abacus und externe
-  Anbieter brauchen weiterhin die getrennte Live-Abnahme.
+- Neuer Regressionsfall für Koffer Odyssee. Unbestätigte Teile fehlen im
+  Ist-Bestand, getragene Teile bleiben verfügbar, ein Taschenwechsel in
+  Aufgabegepäck schließt das Teil aus und der Wechsel in einen persönlichen
+  Gegenstand stellt es wieder bereit. Der Plan-Modus bleibt unverändert.
+  Beide Zeiträume und sichtbare Outfitlücken wurden geprüft.
+- Chromium/Playwright: Ist-Auswahl für 48 Stunden und die gesamte Reise,
+  sichtbare Bestandsbasis und Teileliste. Reise, Geometrieprüfung,
+  Rückflug-Vorschau, tatsächliche Tasche, Offline-Rundlauf und 390 px grün.
+  file:// ist in der Cloud gesperrt. HTML lief als eingelesener Offline-Inhalt.
+- Docker-Build mit temporärem CA-Bundle und aktivem TLS sowie lokaler
+  Container-Smoke bestanden. Verzahnte Plan-/Ist-Daten bleiben über Restart
+  und SQLite-Backup/Restore hinweg erhalten.
+- Python-/JS-/Bash-Syntax, Git-Whitespace und Gitleaks für Baum und Historie
+  bestanden. Alle sechs PNGs, Abhängigkeitspins und sichere Defaults
+  unverändert. Vorige GitHub-CI-Läufe für Suite und Docker waren grün.
+- Koffer Odyssee schlägt noch keine automatische Umlagerung vor. Externe
+  Anbieter und geschützter Abacus-Betrieb bleiben separate Live-Abnahmen.

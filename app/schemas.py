@@ -52,6 +52,7 @@ class ActualBagMove(Strict):
     to_bag: str = Field(min_length=1, max_length=40)
 
 class Simulation(Strict):
+    luggage_source: Literal['planned', 'actual'] = 'planned'
     mode:Literal['omit','odyssey','rescue','souvenir']; item:str|None=None; bag:str|None=None; extra:int=Field(default=0,ge=0,le=50000); from_day:int=Field(default=0,ge=0,le=365); duration:Literal['48h','all']='all'; available_day:int|None=Field(default=None,ge=0,le=365)
 class WeatherQuery(Strict):
     latitude:float=Field(ge=-90,le=90); longitude:float=Field(ge=-180,le=180); start:date; end:date; confirmed:bool=False

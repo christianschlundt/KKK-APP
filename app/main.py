@@ -129,7 +129,9 @@ def move_actual_bag(ident: str, item: str, body: ActualBagMove):
 
 @app.post('/api/trips/{ident}/simulate')
 def simulate(ident:str, body:Simulation):
-    with db() as c: t=get_trip(read(c),ident)
+    with db() as c:
+        c.execute('BEGIN')
+        t = get_trip(read(c), ident)
     items=t['items_snapshot']; itemids={i['id'] for i in items}
     if body.mode=='omit':
         if body.item not in {i for o in t['outfits'] for i in o['ids']}|set(t['required']): raise HTTPException(400,'Teil nicht im Plan')
@@ -141,9 +143,20 @@ def simulate(ident:str, body:Simulation):
     if body.mode=='rescue':
         if body.item not in itemids: raise HTTPException(400,'Unbekanntes Teil')
         return engine.rescue(items,[o for o in t['occasions'] if o.get('day',0)>=body.from_day],set(t['actual'])|set(t.get('worn',[])),laundry_days=t.get('laundry_days',[]),unavailable={body.item:body.available_day})
-    if body.mode=='odyssey':
-        hand={b['id'] for b in t['bags'] if b['kind'] in ('hand','personal')}; available={i for i,b in t['packing']['assigned'].items() if b in hand}
-        return {'basis':'Geplante Handgepäckbelegung · '+body.duration,'outfits':engine.rescue(items,[o for o in t['occasions'] if o.get('day',0)>=body.from_day and (body.duration=='all' or o.get('day',0)<body.from_day+2)],available|set(t.get('worn',[])),laundry_days=t.get('laundry_days',[]))}
+    if body.mode == 'odyssey':
+        actual_only = body.luggage_source == 'actual'
+        available = travel.available_hand_items(t, actual_only)
+        basis = 'Bestätigte Handgepäckbelegung' if actual_only else 'Geplante Handgepäckbelegung'
+        occasions = [
+            o for o in t['occasions']
+            if o.get('day', 0) >= body.from_day
+            and (body.duration == 'all' or o.get('day', 0) < body.from_day + 2)
+        ]
+        return {
+            'basis': basis + ' · ' + body.duration,
+            'available_ids': sorted(available),
+            'outfits': engine.rescue(items, occasions, available, laundry_days=t.get('laundry_days', [])),
+        }
     if body.bag not in t['packing']['remaining']: raise HTTPException(400,'Unbekannte Tasche')
     bag=next(b for b in t['bags'] if b['id']==body.bag); remaining=t['packing']['remaining'][body.bag]+(bag.get('return_limit') or bag['limit'])-bag['limit']
     return engine.souvenir(items,t['packing']['assigned'],body.bag,body.extra,remaining)
