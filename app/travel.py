@@ -43,8 +43,17 @@ def apply_outfit(t,number,ids):
     outfits_valid(t,proposed); t['outfits']=proposed
     invalidate(t);return preview(t)
 
+def replace_actual(trip, ids):
+    trip['actual'] = list(dict.fromkeys(ids))
+    retained = set(trip['actual'])
+    overrides = {item: bag for item, bag in trip.get('actual_bags', {}).items() if item in retained}
+    if overrides:
+        trip['actual_bags'] = overrides
+    else:
+        trip.pop('actual_bags', None)
+
 def invalidate(t):
-    t['approved']=False;t['actual']=[];t.pop('packing',None)
+    t['approved']=False;t['actual']=[];t.pop('packing',None);t.pop('actual_bags',None)
 
 def preview(t):
     ids={i for o in t['outfits'] for i in o['ids']}|set(t.get('worn',[]))

@@ -3,8 +3,8 @@ from pathlib import Path
 from fastapi import FastAPI,HTTPException,Request
 from fastapi.responses import JSONResponse,FileResponse
 from fastapi.staticfiles import StaticFiles
-from .storage import db,read,write,owner,authenticate,generation,reset as reset_data
-from .schemas import Item,Trip,TextRequest,IDs,Simulation,WeatherQuery,Feedback,MediaRequest,Limits,PackCheck
+from .storage import db,read,write,owner,authenticate,generation,set_actual_bag,reset as reset_data
+from .schemas import Item,Trip,TextRequest,IDs,Simulation,WeatherQuery,Feedback,MediaRequest,Limits,PackCheck,ActualBagMove
 from . import engine,ai,weather,media,privacy,enrollment,multimodal,sessions,recovery,email_verify,throttle
 app=FastAPI(title='KKK-App private beta 0.14',docs_url=None,redoc_url=None,openapi_url=None)
 static=Path(__file__).parent/'static'
@@ -88,7 +88,7 @@ def actual(ident:str, body:IDs):
     with db() as c:
         c.execute('BEGIN IMMEDIATE');s=read(c);t=get_trip(s,ident)
         if not t['approved'] or not set(body.ids)<=set(t['packing']['assigned']): raise HTTPException(400,'Nur zugeordnete Teile abhaken')
-        t['actual']=list(set(body.ids));write(c,s);return t
+        travel.replace_actual(t, body.ids);write(c,s);return t
 @app.post('/api/trips/{ident}/actual/{item}')
 def set_pack_check(ident: str, item: str, body: PackCheck):
     with db() as c:
@@ -101,9 +101,31 @@ def set_pack_check(ident: str, item: str, body: PackCheck):
         key = (owner.get(), ident, 'actual', item)
         if body.checked:
             c.execute('INSERT OR IGNORE INTO trip_flags (owner, trip, kind, item) VALUES (?,?,?,?)', key)
+            bag = trip.get('actual_bags', {}).get(item, trip['packing']['assigned'][item])
         else:
             c.execute('DELETE FROM trip_flags WHERE owner=? AND trip=? AND kind=? AND item=?', key)
-    return {'checked': body.checked}
+            set_actual_bag(c, owner.get(), ident, item, None)
+            bag = None
+    return {'checked': body.checked, 'bag': bag}
+
+@app.post('/api/trips/{ident}/actual/{item}/bag')
+def move_actual_bag(ident: str, item: str, body: ActualBagMove):
+    with db() as c:
+        c.execute('BEGIN IMMEDIATE')
+        trip = get_trip(read(c), ident)
+        if not trip['approved'] or body.plan_revision != offline_pack.plan_revision(trip):
+            raise HTTPException(409, 'Packplan inzwischen geändert. Reise neu laden.')
+        planned = trip['packing']['assigned'].get(item)
+        if planned is None or item not in trip['actual']:
+            raise HTTPException(409, 'Teil zuerst als gepackt markieren.')
+        if body.to_bag not in {bag['id'] for bag in trip['bags']}:
+            raise HTTPException(400, 'Unbekannte Tasche.')
+        current = trip.get('actual_bags', {}).get(item, planned)
+        if current != body.to_bag:
+            if current != body.from_bag:
+                raise HTTPException(409, 'Tasche inzwischen geändert. Reise neu laden.')
+            set_actual_bag(c, owner.get(), ident, item, None if body.to_bag == planned else body.to_bag)
+    return {'bag': body.to_bag}
 
 @app.post('/api/trips/{ident}/simulate')
 def simulate(ident:str, body:Simulation):
@@ -487,7 +509,7 @@ def import_offline(body:OfflineStatus):
         try:delta=offline_pack.check(t,body)
         except ValueError as e:raise HTTPException(409,str(e))
         if body.confirmed:
-            t['actual']=list(body.ids);write(c,s)
+            travel.replace_actual(t, body.ids);write(c,s)
         return {'applied':body.confirmed,**delta}
 
 from . import assist

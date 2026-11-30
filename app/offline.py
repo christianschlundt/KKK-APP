@@ -5,20 +5,22 @@ from .commands import revision
 SCRIPT="""'use strict';document.getElementById('save').addEventListener('click',()=>{const data={version:1,trip:document.body.dataset.trip,revision:document.body.dataset.revision,ids:[...document.querySelectorAll('input[type=checkbox]:checked')].map(e=>e.value)};const u=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='KKK-Packstatus.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)});"""
 def plan_revision(trip):
     # Online checkbox edits are independent. The offline export still tracks the full trip.
-    return revision({key: value for key, value in trip.items() if key != 'actual'})
+    return revision({key: value for key, value in trip.items() if key not in ('actual', 'actual_bags')})
 
 def page(t):
     p=t['packing'];items={i['id']:i for i in t['items_snapshot']}
     out=['<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'"><title>KKK Offline-Packliste</title><style>body{font:18px system-ui;max-width:760px;margin:2rem auto;padding:1rem}label{display:block;padding:.5rem}button{padding:1rem}h2{font-size:1.2rem}</style></head>',f'<body data-trip="{escape(t["id"],quote=True)}" data-revision="{revision(t)}"><h1>{escape(t["destination"])}</h1>',f'<p>{escape(t["start"])} – {escape(t["end"])}</p><p>Private Offline-Datei: selbst schützen. Packstatus vor dem Schließen als JSON speichern. Kein Internetzugriff. Später in der App importieren und bestätigen.</p>']
     bag_labels = {'hand': 'Handgepäck', 'checked': 'Aufgabegepäck', 'personal': 'Persönlicher Gegenstand'}
     counts = {}
-    for b in t['bags']:
-        kind = b['kind']
+    titles = {}
+    for bag in t['bags']:
+        kind = bag['kind']
         counts[kind] = counts.get(kind, 0) + 1
-        title = escape(bag_labels.get(kind, b['id']))
+        titles[bag['id']] = f'{bag_labels.get(kind, bag["id"])} {counts[kind]}'
+    for b in t['bags']:
         weight = b['limit'] - p['remaining'][b['id']]
         return_limit = b.get('return_limit') or b['limit']
-        out.append(f'<h2>{title} {counts[kind]}</h2>')
+        out.append(f'<h2>{escape(titles[b["id"]])}</h2>')
         out.append(f'<p>Hinflug {weight} / {b["limit"]} g · Rückflug bei gleicher Belegung '
                    f'{weight} / {return_limit} g · Leergewicht {b["tare"]} g</p>')
         if b.get('dimensions_cm'):
@@ -29,6 +31,9 @@ def page(t):
         for ident,bag in p['assigned'].items():
             if bag!=b['id']:continue
             i=items[ident];checked=' checked' if ident in t['actual'] else '';label=i['name']+' · '+str(i['grams'])+' g'+(' (Schätzung)' if i['source']=='estimate' else '')
+            actual_bag = t.get('actual_bags', {}).get(ident)
+            if checked and actual_bag in titles:
+                label += ' · Tatsächlich: ' + titles[actual_bag]
             out.append(f'<label><input type="checkbox" value="{escape(ident,quote=True)}"{checked}> {escape(label)}</label>')
     for label, ids in (
         ('Einzelmaß offen', p.get('dimensions_unchecked', [])),

@@ -73,6 +73,13 @@ with tempfile.TemporaryDirectory() as tmp:
                 page.locator('.trip-card input[type=checkbox]').first.check()
             assert packed.value.ok
             expect(page.locator('.trip-card input[type=checkbox]').first).to_be_enabled()
+            actual_bag = card.locator('.pack-row select').first
+            expect(actual_bag).to_be_enabled()
+            target_bag = 'hand-2' if actual_bag.input_value() != 'hand-2' else 'hand-1'
+            with page.expect_response(lambda response: '/actual/' in response.url and response.url.endswith('/bag')) as moved:
+                actual_bag.select_option(target_bag)
+            assert moved.value.ok and moved.value.json()['bag'] == target_bag
+            expect(actual_bag).to_be_enabled()
             with page.expect_download() as downloaded:page.get_by_role('button',name='Offline-Packliste speichern').click()
             dest = Path(tmp) / 'offline.html'
             downloaded.value.save_as(dest)
@@ -85,6 +92,7 @@ with tempfile.TemporaryDirectory() as tmp:
                 offline.goto(dest.as_uri())
             expect(offline.locator('h1')).to_have_text('Paris')
             expect(offline.get_by_role('heading', name='Handgepäck 2')).to_be_visible()
+            expect(offline.get_by_text('Tatsächlich: Handgepäck', exact=False)).to_be_visible()
             expect(offline.get_by_text('/ 300 g · Leergewicht', exact=False)).to_be_visible()
             checkboxes = offline.locator('input[type=checkbox]')
             assert checkboxes.count() >= 3
@@ -101,6 +109,7 @@ with tempfile.TemporaryDirectory() as tmp:
             page.get_by_role('button', name='Import bestätigen').click()
             expect(page.locator('#offline-result')).to_have_text('Packstatus übernommen.')
             expect(page.locator('.trip-card input[type=checkbox]').nth(1)).to_be_checked()
+            expect(card.locator('.pack-row select').first).to_have_value(target_bag)
             page.get_by_role('button', name='Koffer Odyssee 48 h').click()
             expect(page.locator('.trip-card pre')).to_contain_text('48h')
             expect(page.locator('#status')).to_be_empty()
@@ -109,5 +118,5 @@ with tempfile.TemporaryDirectory() as tmp:
             assert not errors, errors
             browser.close()
             mode = 'eingelesenes HTML' if os.getenv('OFFLINE_TEST_SET_CONTENT') == '1' else 'file://'
-            print(f'Browser-E2E bestanden: Anmeldung, Inventar, mehrere Stationen, drei Taschen, Hin-/Rückfluglimits, Rückflug-Vorschau, Einzelmaße, Freigabe, Packstatus, Offline-Rundlauf ({mode}), 48h-Simulation, Mobilbreite.')
+            print(f'Browser-E2E bestanden: Anmeldung, Inventar, mehrere Stationen, drei Taschen, Hin-/Rückfluglimits, Rückflug-Vorschau, Einzelmaße, Freigabe, tatsächliche Tasche, Packstatus, Offline-Rundlauf ({mode}), 48h-Simulation, Mobilbreite.')
     finally:p.terminate();p.wait(timeout=10)

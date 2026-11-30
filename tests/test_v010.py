@@ -41,7 +41,7 @@ def test_online_pack_checks_merge_and_retry(setup):
     with ThreadPoolExecutor(max_workers=2) as pool:
         assert [response.status_code for response in pool.map(set_checked, [first, second])] == [200, 200]
 
-    assert set_checked(first).json() == {'checked': True}
+    assert set_checked(first).json()['checked'] is True
     current = c.get('/api/state').json()
     assert set(current['trips'][0]['actual']) == {first, second}
     assert current['pack_plan_revisions'][tid] == body['plan_revision']

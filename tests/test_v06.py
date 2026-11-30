@@ -102,3 +102,46 @@ def test_return_preview_reassigns_bags_and_leaves_outbound_intact(trip):
 
     storage.create_account('alice', 'long-enough-password')
     assert client('alice', 'long-enough-password').get(url + '/return-preview').status_code == 404
+
+def test_actual_bag_moves_are_persistent_and_guarded(trip):
+    from app import commands
+
+    c, _, ids, body = trip
+    bags = [{'id': x, 'kind': 'hand', 'limit': 3000, 'tare': 100} for x in ('a', 'b', 'c')]
+    item = ids[4]
+    tid = c.post('/api/trips', json={**body, 'bags': bags, 'required': [item]}).json()['id']
+    c.post(f'/api/trips/{tid}/approve', json={'ids': []})
+    snapshot = c.get('/api/state').json()
+    saved = next(row for row in snapshot['trips'] if row['id'] == tid)
+    planned = saved['packing']['assigned'][item]
+    target, another = [bag['id'] for bag in bags if bag['id'] != planned]
+    revision = snapshot['pack_plan_revisions'][tid]
+    url = f'/api/trips/{tid}/actual/{item}'
+    edit = {'plan_revision': revision, 'from_bag': planned, 'to_bag': target}
+    assert c.post(url + '/bag', json=edit).status_code == 409
+    assert c.post(url, json={'checked': True, 'plan_revision': revision}).json()['bag'] == planned
+
+    snapshot = c.get('/api/state').json()
+    offline_trip = next(row for row in snapshot['trips'] if row['id'] == tid)
+    offline = {'version': 1, 'trip': tid, 'revision': commands.revision(offline_trip), 'ids': [item]}
+    assert c.post('/api/offline/status', json=offline).status_code == 200
+
+    assert c.post(url + '/bag', json=edit).json() == {'bag': target}
+    assert c.post(url + '/bag', json=edit).json() == {'bag': target}
+    assert c.post(url + '/bag', json={**edit, 'to_bag': another}).status_code == 409
+    assert c.post(url + '/bag', json={**edit, 'to_bag': 'missing'}).status_code == 400
+    assert c.post('/api/offline/status', json={**offline, 'confirmed': True}).status_code == 409
+
+    current = c.get('/api/state').json()
+    current_trip = next(row for row in current['trips'] if row['id'] == tid)
+    assert current['pack_plan_revisions'][tid] == revision
+    assert current_trip['packing']['assigned'][item] == planned
+    assert current_trip['actual_bags'] == {item: target}
+    storage.create_account('alice', 'long-enough-password')
+    assert client('alice', 'long-enough-password').post(url + '/bag', json=edit).status_code == 404
+
+    updated_offline = {**offline, 'revision': commands.revision(current_trip), 'confirmed': True}
+    assert c.post('/api/offline/status', json=updated_offline).status_code == 200
+    assert c.post(url, json={'checked': True, 'plan_revision': revision}).json()['bag'] == target
+    assert c.post(url, json={'checked': False, 'plan_revision': revision}).json()['bag'] is None
+    assert c.post(url, json={'checked': True, 'plan_revision': revision}).json()['bag'] == planned

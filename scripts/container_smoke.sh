@@ -66,11 +66,27 @@ assert usage['calls'] == usage['monthly_limit'] == usage['daily_limit'] == 0
 item_name = 'Synthetisches Testteil'
 dimensions = [30, 22, 4]
 if sys.argv[1] == 'seed':
-    request('/api/items', payload={'name': item_name, 'category': 'top', 'grams': 100,
-                                   'source': 'measured', 'dimensions_cm': dimensions})
-items = request('/api/state')['items']
+    item = request('/api/items', payload={'name': item_name, 'category': 'other', 'grams': 100,
+                                         'source': 'measured', 'dimensions_cm': dimensions})
+    trip = request('/api/trips', payload={
+        'destination': 'Testreise', 'start': '2027-01-01', 'end': '2027-01-02',
+        'occasions': [{'name': 'Testanlass'}], 'required': [item['id']],
+        'bags': [{'id': kind, 'kind': kind, 'limit': 2000, 'tare': 100} for kind in ('hand', 'checked')],
+    })
+    url = f'/api/trips/{trip["id"]}'
+    approved = request(url + '/approve', payload={'ids': []})
+    assert approved['packing']['assigned'][item['id']] == 'hand'
+    revision = request('/api/state')['pack_plan_revisions'][trip['id']]
+    path = url + '/actual/' + item['id']
+    request(path, payload={'checked': True, 'plan_revision': revision})
+    request(path + '/bag', payload={'plan_revision': revision, 'from_bag': 'hand', 'to_bag': 'checked'})
+state = request('/api/state')
+items = state['items']
 assert [item['name'] for item in items] == [item_name]
 assert items[0]['dimensions_cm'] == dimensions
+trip = state['trips'][0]
+assert trip['packing']['assigned'] == {items[0]['id']: 'hand'}
+assert trip['actual_bags'] == {items[0]['id']: 'checked'}
 PY
 }
 

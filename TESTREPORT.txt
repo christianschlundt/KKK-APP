@@ -1,20 +1,23 @@
-KKK-App v0.19-pitch.5 | Runde 5 | 30.11.2026
+KKK-App v0.20-pitch.6 | Runde 6 | 30.11.2026
 
-- Python 3.13.5: 254/254 pytest-Fälle in 17,12 s. Eine bestehende
+- Python 3.13.5: 255/255 pytest-Fälle in 31,80 s. Eine unveränderte
   Deprecation-Warnung des Starlette-Testclients für httpx.
-- Zwei neue Tests. Die Rückflug-Vorschau verteilt bei Bedarf um, behält
-  mögliche bestehende Zuordnungen und markiert fehlenden Platz sowie bereits
-  beim Hinflug fehlende Zuordnungen. Kein Schreibzugriff auf die Reise.
-  Tests belegen Freigabesicherung, Nutzertrennung und unveränderten Hinflug.
-- Chromium/Playwright: Mehrstationenreise, drei Taschen, Einzelmaße,
-  getrennte Fluglimits, fehlender Platz im Rückflug, Freigabe, Packstatus,
-  Offline-Rundlauf, 48h und Layout bei 390 px bestanden. Cloud-Datei-URLs
-  sind gesperrt. Das heruntergeladene HTML lief ohne Netzwerk als Inhalt.
-- Docker-Build und unprivilegierter Container-Smoke bestanden, einschließlich
-  Zugriffsschutz, Neustart, SQLite-Persistenz und Wiederherstellung.
-  Temporäres CA-Bundle nur im Build-Schritt, TLS-Prüfung aktiv.
-- Python-Kompilierung, Node-Syntax, Git-Whitespace und Gitleaks. Alle sechs
-  Originalgrafiken, Pins und sichere Defaults unverändert. PyPI-Audit in Runde 3.
-- Die Vorschau verwendet die freigegebene Hinflugbelegung als Bestand.
-  Tatsächliche Taschenbelegung, neue Souvenirs, räumliches Mehrkörperpacking
-  und Abacus-/Anbieter-Liveabnahmen bleiben separat offen.
+- 37 gezielte Tests für Reise- und Offline-Funktionen bestanden. Der neue
+  Regressionsfall belegt Taschenwechsel nach Abhaken, Wiederholung, Schutz
+  vor veralteten Wechseln, Nutzertrennung, unveränderten Hinflugplan sowie
+  Erhalt und Entfernen der Abweichung beim Offline- bzw. Online-Ändern.
+- Chromium/Playwright: tatsächliche Tasche geändert, Offline-Export zeigt
+  die Abweichung, bestätigter Häkchen-Import bewahrt sie. Reise mit zwei
+  Stationen, Einzelmaße, Rückflug-Vorschau, 48h und 390 px bleiben grün.
+  file:// ist im Cloud-Browser gesperrt. HTML lief als Offline-Inhalt.
+- Docker-Build und unprivilegierter Container-Smoke bestanden. Die
+  tatsächliche Tasche blieb neben der abweichenden Plan-Tasche nach
+  Neustart und SQLite-Restore in frischem Volume erhalten. Die neue
+  Tabelle wird automatisch angelegt. Altbestände ohne Abweichung bleiben
+  bei der geplanten Tasche, wenn das Teil als gepackt markiert ist.
+- Python-, JS-, Bash- und Git-Prüfungen sowie Gitleaks für Quellbaum und
+  Historie bestanden. Alle sechs PNGs, Pins und sichere Defaults unverändert.
+  Der vollständige Python-Abhängigkeitsaudit steht in Runde 3.
+- Offline-Dateien importieren Packhäkchen. Änderungen an Ist-Taschen werden
+  online gespeichert und in der Datei angezeigt. Abacus und externe
+  Anbieter brauchen weiterhin die getrennte Live-Abnahme.

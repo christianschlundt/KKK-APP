@@ -17,6 +17,11 @@ CREATE TABLE IF NOT EXISTS outfits (owner TEXT,trip TEXT,idx INTEGER,body TEXT N
 CREATE TABLE IF NOT EXISTS outfit_items (owner TEXT,trip TEXT,idx INTEGER,pos INTEGER,item TEXT,PRIMARY KEY(owner,trip,idx,pos),FOREIGN KEY(owner,trip,idx) REFERENCES outfits(owner,trip,idx) ON DELETE CASCADE,FOREIGN KEY(owner,trip,item) REFERENCES trip_items(owner,trip,id));
 CREATE TABLE IF NOT EXISTS trip_flags (owner TEXT,trip TEXT,kind TEXT,item TEXT,PRIMARY KEY(owner,trip,kind,item),FOREIGN KEY(owner,trip,item) REFERENCES trip_items(owner,trip,id) ON DELETE CASCADE);
 CREATE TABLE IF NOT EXISTS assignments (owner TEXT,trip TEXT,item TEXT,bag TEXT,PRIMARY KEY(owner,trip,item),FOREIGN KEY(owner,trip,item) REFERENCES trip_items(owner,trip,id) ON DELETE CASCADE,FOREIGN KEY(owner,trip,bag) REFERENCES bags(owner,trip,id));
+CREATE TABLE IF NOT EXISTS actual_assignments (
+    owner TEXT, trip TEXT, item TEXT, bag TEXT NOT NULL, PRIMARY KEY(owner,trip,item),
+    FOREIGN KEY(owner,trip,item) REFERENCES assignments(owner,trip,item) ON DELETE CASCADE,
+    FOREIGN KEY(owner,trip,bag) REFERENCES bags(owner,trip,id) ON DELETE CASCADE
+);
 CREATE TABLE IF NOT EXISTS ai_ledger (id TEXT PRIMARY KEY, month TEXT NOT NULL, day TEXT NOT NULL, task TEXT NOT NULL, units INTEGER NOT NULL, status TEXT NOT NULL, cache_key TEXT, owner TEXT, generation INTEGER, model TEXT, input_tokens INTEGER, output_tokens INTEGER, quota_owner TEXT);
 CREATE INDEX IF NOT EXISTS ledger_period ON ai_ledger(month,day);
 CREATE TABLE IF NOT EXISTS ai_cache (key TEXT PRIMARY KEY, body TEXT NOT NULL, owner TEXT, generation INTEGER);
@@ -56,14 +61,18 @@ def read(c,u=None):
         for key,table,order in [('items_snapshot','trip_items','rowid'),('bags','bags','rowid'),('occasions','occasions','idx'),('outfits','outfits','idx')]:t[key]=[json.loads(x[0]) for x in c.execute(f'SELECT body FROM {table} WHERE owner=? AND trip=? ORDER BY {order}',p)]
         for idx,o in enumerate(t['outfits']):o['ids']=[x[0] for x in c.execute('SELECT item FROM outfit_items WHERE owner=? AND trip=? AND idx=? ORDER BY pos',(*p,idx))]
         for key in ('required','actual','worn'):t[key]=[x[0] for x in c.execute('SELECT item FROM trip_flags WHERE owner=? AND trip=? AND kind=? ORDER BY rowid',(*p,key))]
-        if 'packing' in t:t['packing']['assigned']={x[0]:x[1] for x in c.execute('SELECT item,bag FROM assignments WHERE owner=? AND trip=?',p)}
+        if 'packing' in t:
+            t['packing']['assigned'] = dict(c.execute('SELECT item,bag FROM assignments WHERE owner=? AND trip=?', p))
+            packed_elsewhere = dict(c.execute('SELECT item,bag FROM actual_assignments WHERE owner=? AND trip=?', p))
+            if packed_elsewhere:
+                t['actual_bags'] = packed_elsewhere
         s['trips'].append(t)
     return s
 def write(c,s,u=None):
     u=u or owner.get(); c.execute('DELETE FROM trips WHERE owner=?',(u,));c.execute('DELETE FROM inventory WHERE owner=?',(u,))
     for i in s['items']:c.execute('INSERT INTO inventory VALUES(?,?,?)',(u,i['id'],encode(i)))
     for t in s['trips']:
-        p=(u,t['id']); head={k:v for k,v in t.items() if k not in ('items_snapshot','bags','occasions','outfits','required','actual','worn')}
+        p=(u,t['id']); head={k:v for k,v in t.items() if k not in ('items_snapshot','bags','occasions','outfits','required','actual','worn','actual_bags')}
         if 'packing' in head:head['packing']={k:v for k,v in head['packing'].items() if k!='assigned'}
         c.execute('INSERT INTO trips VALUES(?,?,?)',(*p,encode(head)))
         for key,table in [('items_snapshot','trip_items'),('bags','bags')]:
@@ -75,7 +84,21 @@ def write(c,s,u=None):
                     for pos,item in enumerate(i['ids']):c.execute('INSERT INTO outfit_items VALUES(?,?,?,?,?)',(*p,idx,pos,item))
         for key in ('required','actual','worn'):
             for i in dict.fromkeys(t.get(key,[])):c.execute('INSERT INTO trip_flags VALUES(?,?,?,?)',(*p,key,i))
-        for i,b in t.get('packing',{}).get('assigned',{}).items():c.execute('INSERT INTO assignments VALUES(?,?,?,?)',(*p,i,b))
+        assigned = t.get('packing', {}).get('assigned', {})
+        for i, b in assigned.items():
+            c.execute('INSERT INTO assignments VALUES(?,?,?,?)', (*p, i, b))
+        for i in set(t.get('actual', [])) & assigned.keys():
+            b = t.get('actual_bags', {}).get(i)
+            if b is not None and b != assigned[i]:
+                set_actual_bag(c, u, t['id'], i, b)
+
+def set_actual_bag(c, user, trip, item, bag):
+    if bag is None:
+        c.execute('DELETE FROM actual_assignments WHERE owner=? AND trip=? AND item=?', (user, trip, item))
+    else:
+        c.execute('INSERT INTO actual_assignments VALUES (?,?,?,?) '
+                  'ON CONFLICT(owner,trip,item) DO UPDATE SET bag=excluded.bag', (user, trip, item, bag))
+
 def generation(c,u=None):
     r=c.execute('SELECT generation FROM accounts WHERE id=?',(u or owner.get(),)).fetchone()
     if not r:raise ValueError('Account fehlt')

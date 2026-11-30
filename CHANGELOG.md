@@ -1,5 +1,11 @@
 # Änderungen
 
+## v0.20-pitch.6
+
+- Tatsächliche Tasche für jedes als gepackt markierte Teil wählen. Die geplante Zuordnung bleibt erhalten.
+- Alte Änderungen an derselben Tasche werden erkannt. Offline-Exporte zeigen die gespeicherte Abweichung an. Veraltete Offline-Importe bleiben gesperrt.
+- Die SQLite-Sicherung und -Wiederherstellung prüfen jetzt auch eine vom Plan abweichende tatsächliche Zuordnung.
+
 ## v0.19-pitch.5
 
 - Separate Rückflug-Vorschau der für den Hinflug untergebrachten Teile mit Rückfluglimits, Umlagerungen und offener Restliste.
