@@ -1,0 +1,21 @@
+KKK-App v0.17-pitch.3 | Runde 3 | 30.11.2026
+
+- Python 3.13.5: 246/246 pytest-Fälle in 19,99 s. Eine bestehende
+  Deprecation-Warnung des Starlette-Testclients für httpx.
+- Chromium/Playwright: zwei Stationen, drei Taschen, getrennte Hin- und
+  Rückfluglimits, Freigabe, Packstatus, Offline-Import, 48h und 390 px geprüft.
+  file:// bleibt in dieser Cloud gesperrt. Die heruntergeladene HTML-Datei lief
+  als eingelesener Inhalt im Offline-Kontext.
+- Docker-Build mit dem veröffentlichten Dockerfile und temporärem CA-Bundle
+  als BuildKit-Secret bestanden. TLS-Prüfung aktiv.
+- Container-Smoke lokal bestanden. Laufzeit als unprivilegierter Nutzer,
+  kein Netz außerhalb des Containers, HTTP 401 anonym, Betreiberanmeldung,
+  Preflight, KI aus und Budget 0, synthetisches Testteil, Neustart, Persistenz
+  auf benanntem Volume, SQLite-Backup mit Integritätsprüfung und Restore in
+  frischem Volume wurden geprüft. Der alte lokale Speicherblocker ist beseitigt.
+- Vollständiger PyPI-Audit für alle 28 Pins ohne bekannte Treffer.
+- JS-Syntax, Python-Kompilierung, Bash-Syntax, Git-Whitespace und Gitleaks für
+  Quellbaum und Historie bestanden. Sechs Original-PNGs unverändert.
+- GitHub Actions enthält neu einen Container-Job. Edge, HTTPS und Livebetrieb
+  bei Abacus sowie echte Wetter-, KI- und SMTP-Aufrufe bleiben separat offen.
+  Basisimage und Browser-Binärdateien wurden nicht gesondert gescannt.
