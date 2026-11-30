@@ -1,0 +1,21 @@
+KKK-App v0.18-pitch.4 | Runde 4 | 30.11.2026
+
+- Python 3.13.5: 252/252 pytest-Fälle in 16,01 s. Eine bestehende
+  Deprecation-Warnung des Starlette-Testclients für httpx.
+- Sechs neue Testfälle für gedrehte Einzelstücke, vollständig zu große Teile,
+  unbekannte Taschenmaße sowie Länge, Wertebereich und Typ der Maßangaben.
+- Chromium/Playwright: gemessenes Pflichtstück aus dem Inventar erfasst und
+  ausschließlich der passenden Tasche zugeordnet. Mehrstationenreise,
+  getrennte Fluglimits, Freigabe, Packstatus, Offline-Rundlauf, 48h und
+  Layout bei 390 px bestanden. file:// ist im Cloud-Browser gesperrt.
+  Das heruntergeladene HTML wurde ohne Netzwerk als Inhalt ausgeführt.
+- Docker-Build und Container-Smoke bestanden. Das gemessene synthetische
+  Testteil blieb mit seinen Maßen nach Neustart und SQLite-Restore erhalten.
+  Der Build nutzte ein temporäres CA-Bundle bei aktiver TLS-Prüfung.
+- Python-Kompilierung, Node-Syntax, Bash-Syntax, Git-Whitespace und Gitleaks
+  für Quellbaum und Historie bestanden. Abhängigkeitspins, sichere Defaults
+  und alle sechs Original-PNGs unverändert. Frischer PyPI-Scan aus Runde 3.
+- Die Einzelmaßprüfung erlaubt 90-Grad-Drehungen. Fehlende Maße werden
+  ausgewiesen. Volumengrenzen verwenden separat gepflegte Volumenwerte.
+  Gemeinsame räumliche Anordnung, tatsächlicher Abacus-Betrieb und
+  Live-Anbieter sind weiter offen.

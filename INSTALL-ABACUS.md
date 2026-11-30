@@ -2,13 +2,13 @@ Installiere KKK-App – Kein KofferKaos als geschützte Pitch-Vorschau ausschlie
 
 Quelle
 - Repository https://github.com/christianschlundt/KKK-APP
-- Tag v0.17-pitch.3
-- Code-Commit a009814195c6092d5a0b246b5ad3f03167bd4e74
-- Code-ZIP https://codeload.github.com/christianschlundt/KKK-APP/zip/a009814195c6092d5a0b246b5ad3f03167bd4e74
-- Anleitung https://github.com/christianschlundt/KKK-APP/blob/main/releases/v0.17-pitch.3/INSTALL-ABACUS.md
+- Tag v0.18-pitch.4
+- Code-Commit 182c38c7671ad9f97d532ee5e24eeafad4dfe1bc
+- Code-ZIP https://codeload.github.com/christianschlundt/KKK-APP/zip/182c38c7671ad9f97d532ee5e24eeafad4dfe1bc
+- Anleitung https://github.com/christianschlundt/KKK-APP/blob/main/releases/v0.18-pitch.4/INSTALL-ABACUS.md
 
 1. Bestätige Tarif und Berechtigung für privates HTTPS und persistentes Hosting. Nenne Hosting-, Speicher- und mögliche Zusatzkosten, Quoten, Auto-Top-up, Datenstandort, Datenschutzbedingungen, Auftragsverarbeitung und mögliche Drittlandtransfers. Hole vor kostenpflichtigen oder externen Schritten meine Freigabe ein. Melde fehlende Voraussetzungen und halte vor der Bereitstellung an.
-2. Rufe den Tag ab und verifiziere mit git rev-parse 'v0.17-pitch.3^{commit}', dass er exakt auf a009814195c6092d5a0b246b5ad3f03167bd4e74 zeigt. Checke den Commit detached aus oder nutze nach derselben Tag-Prüfung das festgeschriebene ZIP. Lies README.md, AGENTS.md, STATUS.md, TESTREPORT.txt, .env.example, LICENSE und ASSETS.md.
+2. Rufe den Tag ab und verifiziere mit git rev-parse 'v0.18-pitch.4^{commit}', dass er exakt auf 182c38c7671ad9f97d532ee5e24eeafad4dfe1bc zeigt. Checke den Commit detached aus oder nutze nach derselben Tag-Prüfung das festgeschriebene ZIP. Lies README.md, AGENTS.md, STATUS.md, TESTREPORT.txt, .env.example, LICENSE und ASSETS.md.
 3. Installiere unter Python 3.13 die Pins aus requirements-dev.txt und führe pytest, Python-Kompilierung und node --check für app/static/*.js aus. Nutze den Dockerfile oder requirements.txt für den Dienst. Führe bei verfügbarem Docker bash scripts/container_smoke.sh mit dem gebauten Image aus. Setze DATA_DIR auf privaten, beschreibbaren persistenten Speicher. Verwende SQLite mit genau einem Worker. Sichere und prüfe Altbestände vor Migrationen.
 4. Setze ein zufälliges DEMO_PASSWORD mit mindestens 16 Zeichen im Abacus-Secretstore und PUBLIC_ORIGIN auf die tatsächliche HTTPS-Origin. Richte privaten Plattformzugang, vertrauenswürdigen Proxy und Edge-Rate-Limits ein. Setze APP_RATE_LIMIT_ENABLED=1. Setze AI_ENABLED, AI_CATALOG_ENABLED, MEDIA_AI_ENABLED, IMAGE_AI_ENABLED, CLOTHING_REFS_ENABLED, WEATHER_ENABLED, INVITES_ENABLED, SESSIONS_ENABLED, SESSION_ONLY, RECOVERY_ENABLED, RECOVERY_EMAIL_ENABLED, EMAIL_VERIFY_ENABLED und COMPANION_CONSENT_ENABLED auf 0. Setze KI-Budgets und Funktionslimits auf 0. Lasse Provider- und SMTP-Zugänge ungenutzt. Führe python scripts/preflight.py in der tatsächlichen Dienstumgebung aus.
 5. Starte nach Freigabe per Dockerfile oder mit python -m uvicorn app.main:app --host 0.0.0.0 --workers 1 --port "${PORT:-8000}". Halte den Port hinter dem privaten HTTPS-Zugang. Prüfe Zugriffsschutz für UI, Medien und API vor der Anmeldung. Prüfe danach mit synthetischen Daten Inventar, Reise, Freigabe, Offline-Import, KI aus, Budget 0, Neustart und Wiederherstellung aus Backup. Gib private HTTPS-URL, Commit, Testresultate, Persistenznachweis, laufende Kosten und Blocker aus.
