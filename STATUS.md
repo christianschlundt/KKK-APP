@@ -21,3 +21,5 @@ Der Abacus-Betrieb und Anbieterleistungen sind noch live abzunehmen. Offene Fach
 | Gesamtfortschritt | 93 % | 93 % | 0 |
 
 Schätzwerte. Der Codezuwachs berücksichtigt die abgesicherte Standardkonfiguration. Der Testzuwachs berücksichtigt die unabhängige Reproduktion und die neue Browser-/Containerprüfung.
+
+[Code-Commit, Tag, Archiv und versionierter Prompt](CHECKPOINT.md) · [Testbericht](TESTREPORT.txt) · [Änderungen](CHANGELOG.md)

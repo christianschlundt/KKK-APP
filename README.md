@@ -29,3 +29,26 @@ CHROMIUM_BIN=/usr/bin/chromium python scripts/browser_smoke.py
 ```
 
 `.env.example` ist die Referenz für die Umgebungskonfiguration. `python scripts/preflight.py` im konfigurierten Pilot ausführen. [Status](STATUS.md) · [Testbericht](TESTREPORT.txt) · [Checkpoint](CHECKPOINT.md) · [Entwicklungsregeln](AGENTS.md)
+
+## Abacus AI SuperComputer
+
+Kopiere den folgenden Prompt vollständig in deinen Abacus AI SuperComputer. [Installationsprompt als Datei](releases/v0.14-pitch.0/INSTALL-ABACUS.md) · [Release und vollständiges Übergabe-ZIP](https://github.com/christianschlundt/KKK-APP/releases/tag/v0.14-pitch.0)
+
+```text
+Installiere KKK-App – Kein KofferKaos als geschützte Pitch-Vorschau auf meinem Abacus AI SuperComputer mit meinem eigenen Konto. Verwende den vorhandenen Quellcode. Ziel ist eine private HTTPS-Instanz mit eigenem Speicher und Budget. Die Installation erfolgt vollständig bei Abacus.
+
+Geprüfte Quelle
+- Repository https://github.com/christianschlundt/KKK-APP
+- Release-Tag v0.14-pitch.0
+- Exakter Code-Commit fe484e19d6427f842ab923234da8cd305d36ad4b
+- ZIP dieses Code-Commits https://codeload.github.com/christianschlundt/KKK-APP/zip/fe484e19d6427f842ab923234da8cd305d36ad4b
+- Versionierte Anleitung https://github.com/christianschlundt/KKK-APP/blob/main/releases/v0.14-pitch.0/INSTALL-ABACUS.md
+
+1. Prüfe vor kostenpflichtigen oder externen Schritten meinen Tarif, die Berechtigung für persistentes Hosting und privaten HTTPS-Zugang, die Kosten für Hosting und Speicher, Abrechnung, Auto-Top-up, Anbieterbedingungen, Datenstandort, Auftragsverarbeitung und mögliche Drittlandtransfers. Lege die tatsächlichen Kosten, Limits und offenen Punkte vor und hole meine Freigabe ein. Bei einer fehlenden Voraussetzung melde den konkreten Blocker und halte vor der Bereitstellung an. Begrenze den Start auf synthetische Daten.
+2. Hole den Tag v0.14-pitch.0 aus dem Repository und prüfe mit git rev-parse 'v0.14-pitch.0^{commit}', dass er auf fe484e19d6427f842ab923234da8cd305d36ad4b zeigt. Checke diesen Commit als detached HEAD aus. Wenn du das ZIP verwendest, verifiziere den Tag zuerst über Git oder die GitHub-API und prüfe, dass der ZIP-Abruf auf genau denselben Commit festgelegt ist. Lies README.md, AGENTS.md, STATUS.md, TESTREPORT.txt, .env.example, LICENSE und ASSETS.md. Der Startpunkt ist dieser Code-Commit.
+3. Installiere unter Python 3.13 die gepinnten Pakete aus requirements-dev.txt für Tests und führe python -m pytest -q sowie python -m compileall -q app scripts aus. Prüfe die JS-Dateien mit node --check. Für den Dienst nutze den Dockerfile oder installiere requirements.txt. Lege DATA_DIR auf einem privaten, beschreibbaren persistenten Volume ab. Verwende SQLite mit genau einem Worker. Lege vor einer Aktualisierung oder Migration einer bestehenden Datenbank ein geprüftes Backup an. Ein frischer Datenbestand wird beim ersten Zugriff angelegt.
+4. Setze ein zufälliges DEMO_PASSWORD mit mindestens 16 Zeichen und PUBLIC_ORIGIN auf die tatsächliche HTTPS-Origin. Hinterlege Secrets ausschließlich im geschützten Abacus-Secretstore. Konfiguriere den Zugang zunächst nur für mich, ein Edge-Rate-Limit und einen vertrauenswürdigen Proxy. APP_RATE_LIMIT_ENABLED=1. Lasse AI_ENABLED, AI_CATALOG_ENABLED, MEDIA_AI_ENABLED, IMAGE_AI_ENABLED, CLOTHING_REFS_ENABLED, WEATHER_ENABLED, INVITES_ENABLED, SESSIONS_ENABLED, SESSION_ONLY, RECOVERY_ENABLED, RECOVERY_EMAIL_ENABLED, EMAIL_VERIFY_ENABLED und COMPANION_CONSENT_ENABLED auf 0. Lasse Modellregister, Provider- und SMTP-Konfiguration ungenutzt und alle KI-Budget- und Funktionslimits auf 0. Eine von Abacus automatisch injizierte API-Variable berechtigt zu keinem Aufruf. Führe python scripts/preflight.py in der tatsächlichen Dienstumgebung aus.
+5. Starte erst nach der Freigabe den geschützten Dienst mit dem Dockerfile oder mit python -m uvicorn app.main:app --host 0.0.0.0 --workers 1 --port "${PORT:-8000}". Der interne Port liegt hinter dem geschützten HTTPS-Zugang. Prüfe anonym vom tatsächlichen Zugang aus, dass UI, Medien und API gesperrt sind. Melde dich dann als demo an und prüfe Beispielkleidung, Reise, Freigabe, Packliste und Offline-Import, KI aus und Budget 0. Prüfe Neustart, Wiederbereitstellung, Persistenz und Wiederherstellung aus einem privaten Backup. Führe den Chromium-Smoke-Test aus, wenn die Umgebung ihn unterstützt. Melde belegte Ergebnisse und konkrete Blocker.
+6. Hole vor Wetter-, SMTP- oder KI-Aktivierung meine separate Freigabe ein. Prüfe vor einem KI-Aufruf die offizielle RouteLLM-Dokumentation, Modell-ID, Endpunkt, Modalität, Preise, providerseitige Budgets und Auto-Top-up. Interne Reservierungen entsprechen keiner garantierten Credit-Grenze. Preis oder Eignung ungeklärt bedeutet gesperrt. Verwende keine automatischen Retries, Modellwechsel oder Nachkäufe. Bild- und Audioqualität, Datenschutz, Löschkette und Kennzeichnung brauchen eine eigene Abnahme.
+7. Gib nach erfolgreicher Prüfung die private HTTPS-URL, den geladenen Commit, die Testresultate, tatsächliche und laufende Kosten, den Backup-/Persistenznachweis und offene Punkte aus. Die App ist eine Pitch-Vorschau. Die Übergabe umfasst lokale Tests. Live-KI, SMTP, Wetter und tatsächlicher Abacus-Betrieb stehen zur separaten Abnahme aus. Dokumentiere jede zusätzlich erteilte Betreiberfreigabe in meiner privaten Umgebung.
+```
