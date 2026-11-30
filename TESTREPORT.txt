@@ -1,22 +1,23 @@
-KKK-App v0.22-pitch.8 | Runde 8 | 30.11.2026
+KKK-App v0.23-pitch.9 | Runde 9 | 30.11.2026
 
-- Python 3.13.5: 261/261 pytest-Fälle in 22,19 s. Eine bestehende
+- Python 3.13.5: 264/264 pytest-Fälle in 37,06 s. Eine bestehende
   Deprecation-Warnung des Starlette-Testclients für httpx.
-- 109 gezielte Budget-, Preflight- und Offline-Fälle bestanden. Neue Tests
-  prüfen atomare Konkurrenz zwischen Bildaufgaben, unabhängige Text-/Audio-
-  Limits, Monatsgrenzen über den Tageswechsel, fehlende Limits, Sperre vor
-  Providerzugriff sowie nutzerbezogene Sichtbarkeit in der Budgetanzeige.
-  Anbieterseitige Antworten wurden ausschließlich simuliert.
-- Chromium/Playwright: sichere Standardwerte 0 für Text, Bild und Audio
-  sowie der Mehrstationen-/Packablauf inklusive Rückflug, Ist-Taschen und
-  Koffer Odyssee bestanden. Cloud-file:// bleibt gesperrt. HTML lief als
-  eingelesener Offline-Inhalt.
-- Docker-Build und unprivilegierter Lauf mit Preflight, isoliertem Zugriff,
-  drei Modalitätsbudgets bei 0, Neustart und SQLite-Backup/Restore bestanden.
-  Temporäres CA-Bundle im Build, TLS-Prüfung aktiv.
+- 107 gezielte Tests für Textfreigaben, Gateway und frühere Kernfunktionen
+  bestanden. Geänderte Anfrage, Modell, Betrag, Konto, Löschgeneration
+  und Ablauf der Freigabe sperren vor der Reservierung. Wiederholungen
+  einer bereits verwendeten Freigabe rufen den simulierten Anbieter nach
+  einem Fehler kein zweites Mal auf. Cache-Ergebnisse bleiben kostenfrei.
+- Chromium/Playwright mit KI aus bestanden. Mehrstationen-/Packablauf,
+  Ist-Taschen, Rückflug, Offline-Rundlauf, Koffer Odyssee und Budgetanzeige
+  bei 0 bleiben grün. Cloud-file:// ist gesperrt. Der Test führte die
+  heruntergeladene Datei als eingelesenen Offline-Inhalt aus.
 - Python-/JS-/Bash-Syntax, Git-Whitespace und Gitleaks für Quellbaum und
-  Historie bestanden. Abhängigkeitspins und sechs Original-PNGs unverändert.
-  Die zusätzlichen Einstellungen starten fail-closed bei 0.
-- Bereits aktivierte Altinstallationen benötigen positive Tages- und
-  Monatsgrenzen je freigegebener Modalität. Der globale Reservierungsrahmen
-  bleibt bindend. Externe Abrechnung, Abacus und Live-Anbieter bleiben offen.
+  Historie. Abhängigkeitspins, sechs Originalgrafiken und übrige sichere
+  Startwerte unverändert.
+- Text-API-Aufrufer müssen zu Modell und Betrag das frische quote_token
+  senden. Der frühere Schalter für optionale Quotes ist entfernt. Ein
+  Neustart verwirft offene Freigaben. Die Gültigkeit beträgt fünf Minuten.
+  Preismodelle und Abacus-Abrechnung bleiben ohne Live-Abnahme.
+- Isolierter Docker-Build und Container-Smoke bestanden, einschließlich
+  sicherer Standardwerte, Neustart und Restore. Das temporäre CA-Bundle
+  wurde nur für den Paketabruf mit aktiver TLS-Verifikation eingesetzt.

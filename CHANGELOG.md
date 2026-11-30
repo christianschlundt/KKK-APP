@@ -1,5 +1,10 @@
 # Änderungen
 
+## v0.23-pitch.9
+
+- Verbindliche, signierte und fünf Minuten gültige Kostenfreigabe für Textmodelle. Konto, Löschgeneration, Anfrage, Modell und Betrag müssen übereinstimmen.
+- Dieselbe Freigabe kann maximal eine bezahlte Reservierung auslösen. Eine neue Freigabe ist nach Fehler oder Ablauf erforderlich.
+
 ## v0.22-pitch.8
 
 - Atomare Tages- und Monatsgrenzen für Text, Bild und Audio zusätzlich zu den bisherigen Gesamt-, Nutzer- und Aufgabengrenzen.

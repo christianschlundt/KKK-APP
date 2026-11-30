@@ -171,7 +171,7 @@ def usage():
         raise HTTPException(409, str(error)) from error
 @app.post('/api/ai/parse-trip')
 def parse(req:TextRequest):
-    try: return ai.parse_trip(req.text,req.confirmed,req.model,req.units)
+    try: return ai.parse_trip(req.text,req.confirmed,req.model,req.units,req.quote_token)
     except ai.BudgetError as e: raise HTTPException(409,str(e))
 @app.get('/api/export')
 def export():

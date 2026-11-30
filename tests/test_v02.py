@@ -1,3 +1,4 @@
+from test_core import parse_with_quote
 import base64,io,json,os,sqlite3,threading
 from datetime import date,timedelta
 from concurrent.futures import ThreadPoolExecutor
@@ -71,7 +72,7 @@ def test_reset_during_ai(monkeypatch):
         with storage.db() as c:c.execute('BEGIN IMMEDIATE');storage.reset(c)
         return io.BytesIO(json.dumps({'choices':[{'message':{'content':'{"destination":"Paris"}'}}]}).encode())
     monkeypatch.setattr(ai.urllib.request,'urlopen',respond)
-    with pytest.raises(ai.BudgetError,match='Löschung'):ai.parse_trip('Paris',True)
+    with pytest.raises(ai.BudgetError,match='Löschung'):parse_with_quote('Paris')
     with storage.db() as c:assert not c.execute('SELECT * FROM ai_cache').fetchall();assert c.execute('SELECT owner FROM ai_ledger').fetchone()[0] is None
     assert ai.usage()['reserved_units']==10
 @pytest.mark.parametrize('month,day,code',[(50,10,200),(101,10,409),(50,51,409),(0,0,200)])
@@ -137,7 +138,7 @@ def test_model_catalog_disabled_even_with_platform_key(monkeypatch):
 def test_token_usage_mock(monkeypatch):
     for k,v in {'AI_ENABLED':'1','AI_TEXT_MODEL':'mock','AI_TEXT_RESERVE':'10','ROUTELLM_API_KEY':'fake'}.items():monkeypatch.setenv(k,v)
     monkeypatch.setattr(ai.urllib.request,'urlopen',lambda req,timeout:io.BytesIO(json.dumps({'choices':[{'message':{'content':'{"destination":"Paris"}'}}],'usage':{'prompt_tokens':21,'completion_tokens':9}}).encode()))
-    ai.parse_trip('Paris',True);assert ai.usage()['tasks'][0]['input_tokens']==21;assert ai.usage()['tasks'][0]['output_tokens']==9
+    parse_with_quote('Paris');assert ai.usage()['tasks'][0]['input_tokens']==21;assert ai.usage()['tasks'][0]['output_tokens']==9
 
 def test_weather_failure(monkeypatch):
     monkeypatch.setenv('WEATHER_ENABLED','1');monkeypatch.setattr(weather,'urlopen',lambda *a,**k:(_ for _ in ()).throw(OSError('fake network')));d=date.today()
@@ -255,8 +256,11 @@ def test_missing_modality_limit_blocks_before_provider(monkeypatch):
     calls = []
     monkeypatch.setattr(ai.urllib.request, 'urlopen', lambda *args, **kwargs: calls.append(args))
 
-    response = client().post('/api/ai/parse-trip', json={
+    c = client()
+    quote = c.post('/api/text-quote', json={'text': 'Testreise'}).json()
+    response = c.post('/api/ai/parse-trip', json={
         'text': 'Testreise', 'confirmed': True, 'model': 'mock-model', 'units': 6,
+        'quote_token': quote['quote_token'],
     })
     assert response.status_code == 409
     assert 'KI-Modalität' in response.json()['detail']

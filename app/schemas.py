@@ -40,6 +40,7 @@ class Trip(Strict):
 class TripDraft(Strict):
     destination:str|None=None; start:date|None=None; end:date|None=None; occasions:list[Occasion]=Field(default_factory=list,max_length=60); missing:list[str]=Field(default_factory=list,max_length=20)
 class TextRequest(Strict):
+    quote_token: str | None = Field(default=None, pattern=r'^[0-9]{1,12}\.[a-f0-9]{16}\.[a-f0-9]{64}$')
     text:str=Field(min_length=1,max_length=2500); confirmed:bool=False; model:str|None=Field(default=None,max_length=200); units:int|None=Field(default=None,gt=0,le=1_000_000_000)
 class IDs(Strict): ids:list[str]=Field(default_factory=list,max_length=200)
 class PackCheck(Strict):

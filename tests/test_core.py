@@ -51,6 +51,11 @@ def test_full_flow(client):
     assert client.post('/api/reset',json={'ids':[]}).status_code==200
     assert client.get('/api/state').json()['items']==[]
 
+def parse_with_quote(text):
+    quote = ai.trip_quote(text)
+    return ai.parse_trip(text, True, quote['model'], quote['reserved_units'], quote['quote_token'])
+
+
 def test_ai_cache_and_budget(monkeypatch):
     import io,json
     for k,v in {'AI_ENABLED':'1','AI_TEXT_MODEL':'mock-model','ROUTELLM_API_KEY':'fake-key','AI_TEXT_RESERVE':'6'}.items():monkeypatch.setenv(k,v)
@@ -58,9 +63,9 @@ def test_ai_cache_and_budget(monkeypatch):
     def mock(req,timeout):
         calls.append(req); return io.BytesIO(json.dumps({'choices':[{'message':{'content':json.dumps({'destination':'Paris','start':None,'end':None,'occasions':[],'missing':['dates']})}}]}).encode())
     monkeypatch.setattr(ai.urllib.request,'urlopen',mock)
-    assert ai.parse_trip('Paris',True)['cached'] is False
-    assert ai.parse_trip('Paris',True)['cached'] is True
-    with pytest.raises(ai.BudgetError):ai.parse_trip('Rom',True)
+    assert parse_with_quote('Paris')['cached'] is False
+    assert parse_with_quote('Paris')['cached'] is True
+    with pytest.raises(ai.BudgetError):parse_with_quote('Rom')
     assert len(calls)==1 and ai.usage()['reserved_units']==6
 
 def test_budget_survives_reset(client):

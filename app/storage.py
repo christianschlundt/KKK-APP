@@ -24,6 +24,7 @@ CREATE TABLE IF NOT EXISTS actual_assignments (
 );
 CREATE TABLE IF NOT EXISTS ai_ledger (id TEXT PRIMARY KEY, month TEXT NOT NULL, day TEXT NOT NULL, task TEXT NOT NULL, units INTEGER NOT NULL, status TEXT NOT NULL, cache_key TEXT, owner TEXT, generation INTEGER, model TEXT, input_tokens INTEGER, output_tokens INTEGER, quota_owner TEXT);
 CREATE INDEX IF NOT EXISTS ledger_period ON ai_ledger(month,day);
+CREATE TABLE IF NOT EXISTS used_text_quotes (digest TEXT PRIMARY KEY, expires INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS ai_cache (key TEXT PRIMARY KEY, body TEXT NOT NULL, owner TEXT, generation INTEGER);
 CREATE TABLE IF NOT EXISTS invitations (digest TEXT PRIMARY KEY,username TEXT UNIQUE NOT NULL,expires INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS invite_mail (invite TEXT PRIMARY KEY REFERENCES invitations(digest) ON DELETE CASCADE,email TEXT NOT NULL,code_digest TEXT,expires INTEGER,sent_at INTEGER,send_count INTEGER NOT NULL DEFAULT 0);
