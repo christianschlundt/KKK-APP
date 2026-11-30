@@ -15,6 +15,7 @@ KKK-App verbindet einen digitalen Kleiderschrank mit Reise- und Outfitplanung un
 
 - Abacus AI SuperComputer mit Python 3.13 oder Container-Build, geschütztem HTTPS-Zugang und privatem persistentem Speicher. Für frische Instanzen einen zufälligen Betreiberzugang für `demo` konfigurieren. SQLite läuft mit einem Worker.
 - Hosting-, Speicher-, Mail- und KI-Kosten im eigenen Tarif prüfen. Die App startet mit deaktivierter KI und null App-internen Budgeteinheiten. Die Abacus-Abrechnung richtet sich nach dem Betreiberkonto.
+- `AI_TEXT_*`, `AI_IMAGE_*` und `AI_AUDIO_*` aus `.env.example` begrenzen jede Modalität zusätzlich pro UTC-Tag und Monat. Bilderkennung, Avatar und Galerie teilen das Bildbudget. Für eine spätere Freigabe brauchen bestehende Installationen auch positive Modalitätslimits. Fehlende Werte sperren die jeweilige Gruppe.
 - Gewicht, eingegebenes Volumen und optionale Einzelmaße begrenzen die Zuordnung. Die gemeinsame räumliche Anordnung bleibt offen. Je eingepacktem Teil lässt sich eine tatsächliche Tasche festhalten. Die Offline-Liste zeigt Abweichungen und verwendet einen bestätigten Dateiimport für Häkchen. Live-Shop, KI, Wetter, SMTP und Abacus-Betrieb sind in Runde 0 ohne Live-Abnahme. Für die Vorschau synthetische Daten verwenden.
 - MIT für den eigenen Code. Die Originalgrafiken werden separat geführt. [Grafik- und Drittanbieterhinweise](ASSETS.md) · [Lizenz](LICENSE)
 

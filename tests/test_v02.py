@@ -8,7 +8,7 @@ from app.main import app
 from app.schemas import Item,Trip,Bag,WeatherQuery
 @pytest.fixture(autouse=True)
 def env(tmp_path,monkeypatch):
-    for key,val in {'DATA_DIR':str(tmp_path),'DEMO_PASSWORD':'test-password-long-123','PUBLIC_ORIGIN':'https://example.test','AI_ENABLED':'0','AI_MONTH_LIMIT':'100','AI_DAY_LIMIT':'100','AI_MODELS_JSON':'[]','WEATHER_ENABLED':'0'}.items():monkeypatch.setenv(key,val)
+    for key,val in {'DATA_DIR':str(tmp_path),'DEMO_PASSWORD':'test-password-long-123','PUBLIC_ORIGIN':'https://example.test','AI_ENABLED':'0','AI_MONTH_LIMIT':'100','AI_DAY_LIMIT':'100','AI_TEXT_DAY_LIMIT':'100','AI_TEXT_MONTH_LIMIT':'100','AI_IMAGE_DAY_LIMIT':'100','AI_IMAGE_MONTH_LIMIT':'100','AI_AUDIO_DAY_LIMIT':'100','AI_AUDIO_MONTH_LIMIT':'100','AI_MODELS_JSON':'[]','WEATHER_ENABLED':'0'}.items():monkeypatch.setenv(key,val)
     for k in ('AI_TEXT_MODEL','AI_TEXT_RESERVE','AI_USER_MONTH_LIMIT','AI_TASK_MONTH_CALLS_TRIP_PARSE'):monkeypatch.delenv(k,raising=False)
     weather.cache.clear()
 def client(user='demo',pw='test-password-long-123'):
@@ -77,8 +77,8 @@ def test_reset_during_ai(monkeypatch):
 @pytest.mark.parametrize('month,day,code',[(50,10,200),(101,10,409),(50,51,409),(0,0,200)])
 def test_limit_api(month,day,code):assert client().post('/api/usage/limits',json={'month':month,'day':day}).status_code==code
 def test_limit_enforced():
-    ai.update_limits(5,5);ai.reserve('test',5,'k');
-    with pytest.raises(ai.BudgetError):ai.reserve('test',1,'k2')
+    ai.update_limits(5,5);ai.reserve('trip_parse',5,'k');
+    with pytest.raises(ai.BudgetError):ai.reserve('trip_parse',1,'k2')
 def test_model_register(monkeypatch):
     rows=[{'id':i,'tasks':['trip_parse'],'approved':a,'input_units_per_million':p,'output_units_per_million':p} for i,a,p in [('exp',True,10000),('cheap',True,1000),('not-approved',False,1)]];monkeypatch.setenv('AI_MODELS_JSON',json.dumps(rows));assert ai.select_model('trip_parse',1000,1000)==('cheap',2)
 def test_no_model():
@@ -207,3 +207,79 @@ def test_return_preview_prefers_existing_placement_when_it_fits():
                             preferred_assignment=assigned)
     assert result['assigned'] == assigned
     assert not result['unplaced']
+
+
+def test_parallel_image_tasks_share_one_atomic_budget(monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+
+    monkeypatch.setenv('AI_IMAGE_DAY_LIMIT', '6')
+    monkeypatch.setenv('AI_IMAGE_MONTH_LIMIT', '12')
+
+    def reserve(task):
+        try:
+            ai.reserve(task, 6, task)
+        except ai.BudgetError:
+            return False
+        return True
+
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        assert sum(pool.map(reserve, ('vision', 'gallery', 'avatar'))) == 1
+    assert reserve('transcribe')
+    assert reserve('trip_parse')
+    usage = ai.usage()
+    assert usage['reserved_units'] == 18
+    assert usage['modalities']['image'] == {
+        'reserved_units': 6, 'today_units': 6, 'monthly_limit': 12, 'daily_limit': 6,
+    }
+    assert usage['modalities']['text']['today_units'] == usage['modalities']['audio']['today_units'] == 6
+
+
+def test_monthly_modality_budget_survives_change_of_day(monkeypatch):
+    monkeypatch.setenv('AI_IMAGE_DAY_LIMIT', '6')
+    monkeypatch.setenv('AI_IMAGE_MONTH_LIMIT', '6')
+    monkeypatch.setattr(ai, 'period', lambda: ('2027-02', '2027-02-01'))
+    ai.reserve('vision', 6, 'first-day')
+    monkeypatch.setattr(ai, 'period', lambda: ('2027-02', '2027-02-02'))
+    with pytest.raises(ai.BudgetError, match='KI-Modalität'):
+        ai.reserve('avatar', 1, 'next-day')
+    usage = ai.usage()['modalities']['image']
+    assert usage['today_units'] == 0 and usage['reserved_units'] == 6
+
+
+def test_missing_modality_limit_blocks_before_provider(monkeypatch):
+    monkeypatch.delenv('AI_TEXT_MONTH_LIMIT')
+    monkeypatch.setenv('AI_ENABLED', '1')
+    monkeypatch.setenv('AI_TEXT_MODEL', 'mock-model')
+    monkeypatch.setenv('AI_TEXT_RESERVE', '6')
+    monkeypatch.setenv('ROUTELLM_API_KEY', 'synthetic-key')
+    calls = []
+    monkeypatch.setattr(ai.urllib.request, 'urlopen', lambda *args, **kwargs: calls.append(args))
+
+    response = client().post('/api/ai/parse-trip', json={
+        'text': 'Testreise', 'confirmed': True, 'model': 'mock-model', 'units': 6,
+    })
+    assert response.status_code == 409
+    assert 'KI-Modalität' in response.json()['detail']
+    assert not calls
+    assert ai.usage()['calls'] == 0
+    with pytest.raises(ai.BudgetError, match='ohne Budgetgruppe'):
+        ai.reserve('unbekannt', 1, 'blocked')
+
+
+def test_modality_totals_hide_other_accounts():
+    account = storage.create_account('alice', 'long-enough-password')
+    ai.reserve('gallery', 5, 'operator-image')
+    token = storage.owner.set(account)
+    try:
+        ai.reserve('transcribe', 3, 'alice-audio')
+    finally:
+        storage.owner.reset(token)
+
+    own = client('alice', 'long-enough-password').get('/api/usage').json()
+    assert own['modality_scope'] == 'account'
+    assert own['modalities']['image']['reserved_units'] == 0
+    assert own['modalities']['audio']['reserved_units'] == 3
+    admin = client().get('/api/usage').json()
+    assert admin['modality_scope'] == 'instance'
+    assert admin['modalities']['image']['reserved_units'] == 5
+    assert admin['modalities']['audio']['reserved_units'] == 3

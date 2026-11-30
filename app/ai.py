@@ -3,6 +3,16 @@ import os,json,hashlib,uuid,datetime,urllib.request,math
 from .storage import db,owner,generation
 class BudgetError(Exception): pass
 BASE='https://routellm.abacus.ai/v1'
+MODALITY_TASKS = {
+    'text': ('trip_parse',),
+    'image': ('vision', 'avatar', 'gallery'),
+    'audio': ('transcribe',),
+}
+TASK_MODALITIES = {task: mode for mode, tasks in MODALITY_TASKS.items() for task in tasks}
+
+def modality_limit(mode, window):
+    return setting(f'AI_{mode.upper()}_{window.upper()}_LIMIT')
+
 def setting(key, default='0'):
     try:return max(0,int(os.environ.get(key,default)))
     except ValueError:raise BudgetError('Ungültige Budgetkonfiguration')
@@ -21,14 +31,40 @@ def api_key():return os.getenv('ROUTELLM_API_KEY') or os.getenv('ABACUS_API_KEY'
 def usage():
     month,day=period()
     with db() as c:
+        c.execute('BEGIN')
         m=c.execute('SELECT COALESCE(SUM(units),0) FROM ai_ledger WHERE month=?',(month,)).fetchone()[0];d=c.execute('SELECT COALESCE(SUM(units),0) FROM ai_ledger WHERE day=?',(day,)).fetchone()[0];n=c.execute('SELECT COUNT(*) FROM ai_ledger WHERE month=?',(month,)).fetchone()[0]
         u=owner.get(); tasks=[dict(r) for r in c.execute('SELECT task,model,COUNT(*) AS calls,SUM(units) AS units,SUM(input_tokens) AS input_tokens,SUM(output_tokens) AS output_tokens FROM ai_ledger WHERE month=? AND owner=? GROUP BY task,model',(month,u))]
         own=c.execute('SELECT COALESCE(SUM(units),0) FROM ai_ledger WHERE month=? AND quota_owner=?',(month,u)).fetchone()[0]; ml=configured_limit(c,'AI_MONTH_LIMIT'); dl=configured_limit(c,'AI_DAY_LIMIT')
-    result={'month':month,'reserved_units':m,'monthly_limit':ml,'today_units':d,'daily_limit':dl,'calls':n,'own_units':own,'tasks':tasks,'enabled':os.getenv('AI_ENABLED')=='1','note':'App-Sicherheitsbudget in internen Einheiten; keine Abacus-Abrechnung.'}
+        scoped_filter = '' if u == 'demo' else ' AND quota_owner=?'
+        params = (day, month) if u == 'demo' else (day, month, u)
+        by_task = {
+            row['task']: (row['month_units'], row['day_units'])
+            for row in c.execute(
+                'SELECT task, SUM(units) AS month_units, '
+                'SUM(CASE WHEN day=? THEN units ELSE 0 END) AS day_units '
+                f'FROM ai_ledger WHERE month=?{scoped_filter} GROUP BY task', params
+            )
+        }
+        modalities = {}
+        for mode, group in MODALITY_TASKS.items():
+            modalities[mode] = {
+                'reserved_units': sum(by_task.get(task, (0, 0))[0] for task in group),
+                'today_units': sum(by_task.get(task, (0, 0))[1] for task in group),
+                'monthly_limit': modality_limit(mode, 'month'),
+                'daily_limit': modality_limit(mode, 'day'),
+            }
+    result={'month':month,'reserved_units':m,'monthly_limit':ml,'today_units':d,'daily_limit':dl,'calls':n,'own_units':own,'tasks':tasks,
+            'modalities':modalities,'modality_scope':'instance' if u == 'demo' else 'account',
+            'enabled':os.getenv('AI_ENABLED')=='1','note':'App-Sicherheitsbudget in internen Einheiten; keine Abacus-Abrechnung.'}
     if u!='demo':result={k:v for k,v in result.items() if k not in ('reserved_units','today_units','calls')}
     return result
 
 def reserve(task, units, key, epoch=None, model=None):
+    mode = TASK_MODALITIES.get(task)
+    if mode is None:
+        raise BudgetError('KI-Aufgabe ohne Budgetgruppe.')
+    group = MODALITY_TASKS[mode]
+    placeholders = ','.join('?' for _ in group)
     month,day=period(); ident=uuid.uuid4().hex; u=owner.get()
     with db() as c:
         c.execute('BEGIN IMMEDIATE'); current=generation(c,u)
@@ -37,6 +73,12 @@ def reserve(task, units, key, epoch=None, model=None):
         for col,val,limit in [('month',month,configured_limit(c,'AI_MONTH_LIMIT')),('day',day,configured_limit(c,'AI_DAY_LIMIT'))]:
             total=c.execute(f'SELECT COALESCE(SUM(units),0) FROM ai_ledger WHERE {col}=?',(val,)).fetchone()[0]
             if units<=0 or limit<=0 or total+units>limit: raise BudgetError('KI-Budget gesperrt oder ausgeschöpft.')
+            modal_total = c.execute(
+                f'SELECT COALESCE(SUM(units),0) FROM ai_ledger WHERE {col}=? AND task IN ({placeholders})',
+                (val, *group),
+            ).fetchone()[0]
+            if modal_total + units > modality_limit(mode, col):
+                raise BudgetError('Budget für diese KI-Modalität gesperrt oder ausgeschöpft.')
         for task_key,field,filters,params in [('AI_USER_MONTH_LIMIT','units','month=? AND quota_owner=?',(month,u)),('AI_TASK_MONTH_CALLS_'+task.upper(),'count','month=? AND task=?',(month,task))]:
             if task_key in os.environ:
                 expr='COUNT(*)' if field=='count' else 'COALESCE(SUM(units),0)'; total=c.execute(f'SELECT {expr} FROM ai_ledger WHERE {filters}',params).fetchone()[0]
@@ -52,7 +94,7 @@ def registry():
         seen=set()
         for r in rows:
             if not isinstance(r,dict) or not isinstance(r.get('id'),str) or not r['id'] or not isinstance(r.get('tasks'),list):raise ValueError()
-            if r['id']!=r['id'].strip() or len(r['id'])>200 or r['id'] in seen or not all(isinstance(t,str) and t in ('trip_parse','vision','transcribe','avatar','gallery') for t in r['tasks']):raise ValueError()
+            if r['id']!=r['id'].strip() or len(r['id'])>200 or r['id'] in seen or not all(isinstance(t,str) and t in TASK_MODALITIES for t in r['tasks']):raise ValueError()
             seen.add(r['id'])
             if not all(isinstance(r.get(k),int) and not isinstance(r[k],bool) and 0<r[k]<=10**12 for k in ('input_units_per_million','output_units_per_million')):raise ValueError()
         return rows

@@ -62,6 +62,8 @@ else:
 usage = request('/api/usage')
 assert not usage['enabled']
 assert usage['calls'] == usage['monthly_limit'] == usage['daily_limit'] == 0
+assert set(usage['modalities']) == {'text', 'image', 'audio'}
+assert all(all(value == 0 for value in stats.values()) for stats in usage['modalities'].values())
 
 item_name = 'Synthetisches Testteil'
 dimensions = [30, 22, 4]

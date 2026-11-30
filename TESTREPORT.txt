@@ -1,21 +1,22 @@
-KKK-App v0.21-pitch.7 | Runde 7 | 30.11.2026
+KKK-App v0.22-pitch.8 | Runde 8 | 30.11.2026
 
-- Python 3.13.5: 256/256 pytest-Fälle in 26,22 s. Eine bestehende
+- Python 3.13.5: 261/261 pytest-Fälle in 22,19 s. Eine bestehende
   Deprecation-Warnung des Starlette-Testclients für httpx.
-- Neuer Regressionsfall für Koffer Odyssee. Unbestätigte Teile fehlen im
-  Ist-Bestand, getragene Teile bleiben verfügbar, ein Taschenwechsel in
-  Aufgabegepäck schließt das Teil aus und der Wechsel in einen persönlichen
-  Gegenstand stellt es wieder bereit. Der Plan-Modus bleibt unverändert.
-  Beide Zeiträume und sichtbare Outfitlücken wurden geprüft.
-- Chromium/Playwright: Ist-Auswahl für 48 Stunden und die gesamte Reise,
-  sichtbare Bestandsbasis und Teileliste. Reise, Geometrieprüfung,
-  Rückflug-Vorschau, tatsächliche Tasche, Offline-Rundlauf und 390 px grün.
-  file:// ist in der Cloud gesperrt. HTML lief als eingelesener Offline-Inhalt.
-- Docker-Build mit temporärem CA-Bundle und aktivem TLS sowie lokaler
-  Container-Smoke bestanden. Verzahnte Plan-/Ist-Daten bleiben über Restart
-  und SQLite-Backup/Restore hinweg erhalten.
-- Python-/JS-/Bash-Syntax, Git-Whitespace und Gitleaks für Baum und Historie
-  bestanden. Alle sechs PNGs, Abhängigkeitspins und sichere Defaults
-  unverändert. Vorige GitHub-CI-Läufe für Suite und Docker waren grün.
-- Koffer Odyssee schlägt noch keine automatische Umlagerung vor. Externe
-  Anbieter und geschützter Abacus-Betrieb bleiben separate Live-Abnahmen.
+- 109 gezielte Budget-, Preflight- und Offline-Fälle bestanden. Neue Tests
+  prüfen atomare Konkurrenz zwischen Bildaufgaben, unabhängige Text-/Audio-
+  Limits, Monatsgrenzen über den Tageswechsel, fehlende Limits, Sperre vor
+  Providerzugriff sowie nutzerbezogene Sichtbarkeit in der Budgetanzeige.
+  Anbieterseitige Antworten wurden ausschließlich simuliert.
+- Chromium/Playwright: sichere Standardwerte 0 für Text, Bild und Audio
+  sowie der Mehrstationen-/Packablauf inklusive Rückflug, Ist-Taschen und
+  Koffer Odyssee bestanden. Cloud-file:// bleibt gesperrt. HTML lief als
+  eingelesener Offline-Inhalt.
+- Docker-Build und unprivilegierter Lauf mit Preflight, isoliertem Zugriff,
+  drei Modalitätsbudgets bei 0, Neustart und SQLite-Backup/Restore bestanden.
+  Temporäres CA-Bundle im Build, TLS-Prüfung aktiv.
+- Python-/JS-/Bash-Syntax, Git-Whitespace und Gitleaks für Quellbaum und
+  Historie bestanden. Abhängigkeitspins und sechs Original-PNGs unverändert.
+  Die zusätzlichen Einstellungen starten fail-closed bei 0.
+- Bereits aktivierte Altinstallationen benötigen positive Tages- und
+  Monatsgrenzen je freigegebener Modalität. Der globale Reservierungsrahmen
+  bleibt bindend. Externe Abrechnung, Abacus und Live-Anbieter bleiben offen.

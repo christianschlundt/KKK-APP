@@ -164,7 +164,11 @@ def simulate(ident:str, body:Simulation):
 def kombi():
     with db() as c: return engine.kombi(read(c)['items'])
 @app.get('/api/usage')
-def usage(): return ai.usage()
+def usage():
+    try:
+        return ai.usage()
+    except ai.BudgetError as error:
+        raise HTTPException(409, str(error)) from error
 @app.post('/api/ai/parse-trip')
 def parse(req:TextRequest):
     try: return ai.parse_trip(req.text,req.confirmed,req.model,req.units)

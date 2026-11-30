@@ -1,16 +1,16 @@
-# v0.21-pitch.7 · Runde 7
+# v0.22-pitch.8 · Runde 8
 
-Geschützte Pitch-Vorschau mit manuellem Kleiderschrank, Reiseprofil, Outfitentwurf, Freigabe, Packplan und dateibasiertem Offline-Rundlauf. Parallele Online-Häkchen für verschiedene Teile bleiben erhalten. Ein inzwischen veralteter Offline-Dateistand wird mit einem Konflikthinweis abgelehnt. Der Browser zeigt Reisetag und Station am jeweiligen Outfit. Bis zu acht Gepäckstücke und getrennte Hin- und Rückfluglimits sind im Browser und in der Offline-Liste nachvollziehbar. Optionale Einzelmaße steuern die Taschenzuordnung und weisen zu große Teile und fehlende Maße aus. Abgehakte Teile können einer tatsächlichen Tasche zugeordnet werden. Der Offline-Export macht Abweichungen vom Plan sichtbar. Koffer Odyssee kann eine bestätigte Handgepäckbelegung für 48 Stunden oder die gesamte Reise als Grundlage verwenden. Eine separate Rückflug-Vorschau verteilt bereits eingeplante Teile neu und zeigt nötiges Umpacken sowie offene Platzprobleme. KI, externer Modellkatalog, Wetter, Sitzungen und optionale Registrierungs-/Mailwege sind im Pitch-Profil aus. Die Startkonfiguration verlangt einen starken Betreiberzugang, privaten persistenten Speicher, HTTPS und Edge-Schutz.
+Geschützte Pitch-Vorschau mit manuellem Kleiderschrank, Reiseprofil, Outfitentwurf, Freigabe, Packplan und dateibasiertem Offline-Rundlauf. Parallele Online-Häkchen für verschiedene Teile bleiben erhalten. Ein inzwischen veralteter Offline-Dateistand wird mit einem Konflikthinweis abgelehnt. Der Browser zeigt Reisetag und Station am jeweiligen Outfit. Bis zu acht Gepäckstücke und getrennte Hin- und Rückfluglimits sind im Browser und in der Offline-Liste nachvollziehbar. Optionale Einzelmaße steuern die Taschenzuordnung und weisen zu große Teile und fehlende Maße aus. Abgehakte Teile können einer tatsächlichen Tasche zugeordnet werden. Der Offline-Export macht Abweichungen vom Plan sichtbar. Koffer Odyssee kann eine bestätigte Handgepäckbelegung für 48 Stunden oder die gesamte Reise als Grundlage verwenden. Eine separate Rückflug-Vorschau verteilt bereits eingeplante Teile neu und zeigt nötiges Umpacken sowie offene Platzprobleme. KI, externer Modellkatalog, Wetter, Sitzungen und optionale Registrierungs-/Mailwege sind im Pitch-Profil aus. Die Instanz hat separat begrenzte Text-, Bild- und Audioreservierungen pro UTC-Tag und Monat. Die Startkonfiguration verlangt einen starken Betreiberzugang, privaten persistenten Speicher, HTTPS und Edge-Schutz.
 
 Docker-Build, unprivilegierter Start, Neustart, SQLite-Persistenz und Backup-Restore sind mit dem neuen Container-Smoke-Test nachgewiesen. Der Abacus-Betrieb und Anbieterleistungen sind live abzunehmen. Offene Fachpunkte sind unter anderem automatische Offline-Synchronisierung, Live-Angebote, gemeinsame räumliche Packanordnung, tatsächliche Foto-/Avatarqualität, dynamischer Sprachdialog, Bildprovenienz sowie vollständige Datenschutz- und Löschprozesse. Die 25 Anforderungen in `docs/01-FEATURES-IM-DETAIL.md` sind das Zielbild. Der Testbericht nennt die konkret überprüften Abläufe.
 
-| Kategorie | Runde 6 | Runde 7 | Δ Prozentpunkte |
+| Kategorie | Runde 7 | Runde 8 | Δ Prozentpunkte |
 | --- | ---: | ---: | ---: |
 | Fachliche Konzeption | 98 % | 98 % | 0 |
 | Technische Architektur | 99 % | 99 % | 0 |
 | Grundlegender Programmcode | 99 % | 99 % | 0 |
 | Mathematische Algorithmen | 94 % | 94 % | 0 |
-| Spezialfunktionen | 88 % | 89 % | +1 |
+| Spezialfunktionen | 89 % | 89 % | 0 |
 | KI-Kostenoptimierung | 99 % | 99 % | 0 |
 | Benutzeroberfläche | 98 % | 98 % | 0 |
 | Benutzerverwaltung | 94 % | 94 % | 0 |
@@ -20,6 +20,6 @@ Docker-Build, unprivilegierter Start, Neustart, SQLite-Persistenz und Backup-Res
 | Onlinehosting | 0 % | 0 % | 0 |
 | Gesamtfortschritt | 94 % | 94 % | 0 |
 
-Schätzwerte. Koffer Odyssee berücksichtigt im Ist-Modus abgehakte Teile, die tatsächliche Tasche und getragene Teile. Ein automatischer Umpackvorschlag für diese Spezialfunktion steht aus.
+Schätzwerte. Die zusätzlichen Modalitätsgrenzen sind mit parallelen Reservierungen und simulierten Anbieterantworten geprüft. Tatsächliche Abrechnung und Providerlimits stehen separat aus.
 
 [Code-Commit, Tag, Archiv und versionierter Prompt](CHECKPOINT.md) · [Testbericht](TESTREPORT.txt) · [Änderungen](CHANGELOG.md)

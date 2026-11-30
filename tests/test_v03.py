@@ -6,7 +6,7 @@ from app import ai,storage,privacy,enrollment,engine
 from app.main import app
 @pytest.fixture(autouse=True)
 def env(tmp_path,monkeypatch):
-    for k,v in {'DATA_DIR':str(tmp_path),'DEMO_PASSWORD':'test-password-long-123','PUBLIC_ORIGIN':'https://example.test','AI_ENABLED':'0','AI_MONTH_LIMIT':'100','AI_DAY_LIMIT':'100','AI_MODELS_JSON':'[]','INVITES_ENABLED':'0'}.items():monkeypatch.setenv(k,v)
+    for k,v in {'DATA_DIR':str(tmp_path),'DEMO_PASSWORD':'test-password-long-123','PUBLIC_ORIGIN':'https://example.test','AI_ENABLED':'0','AI_MONTH_LIMIT':'100','AI_DAY_LIMIT':'100','AI_TEXT_DAY_LIMIT':'100','AI_TEXT_MONTH_LIMIT':'100','AI_IMAGE_DAY_LIMIT':'100','AI_IMAGE_MONTH_LIMIT':'100','AI_AUDIO_DAY_LIMIT':'100','AI_AUDIO_MONTH_LIMIT':'100','AI_MODELS_JSON':'[]','INVITES_ENABLED':'0'}.items():monkeypatch.setenv(k,v)
     for k in ('AI_USER_MONTH_LIMIT','AI_TASK_MONTH_CALLS_TRIP_PARSE'):monkeypatch.delenv(k,raising=False)
 def client(user='demo',pw='test-password-long-123'):
     return TestClient(app,headers={'Origin':'https://example.test','Authorization':'Basic '+base64.b64encode(f'{user}:{pw}'.encode()).decode()})

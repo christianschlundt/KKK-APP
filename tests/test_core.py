@@ -6,7 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 @pytest.fixture(autouse=True)
 def env(tmp_path,monkeypatch):
-    for key,val in {'DATA_DIR':str(tmp_path),'DEMO_PASSWORD':'test-password-long-123','PUBLIC_ORIGIN':'https://example.test','AI_ENABLED':'0','AI_MONTH_LIMIT':'10','AI_DAY_LIMIT':'10'}.items():monkeypatch.setenv(key,val)
+    for key,val in {'DATA_DIR':str(tmp_path),'DEMO_PASSWORD':'test-password-long-123','PUBLIC_ORIGIN':'https://example.test','AI_ENABLED':'0','AI_MONTH_LIMIT':'10','AI_DAY_LIMIT':'10','AI_TEXT_DAY_LIMIT':'10','AI_TEXT_MONTH_LIMIT':'10','AI_IMAGE_DAY_LIMIT':'10','AI_IMAGE_MONTH_LIMIT':'10','AI_AUDIO_DAY_LIMIT':'10','AI_AUDIO_MONTH_LIMIT':'10'}.items():monkeypatch.setenv(key,val)
 
 @pytest.fixture
 def client():
@@ -25,7 +25,7 @@ def test_rescue_and_souvenir():
 
 def test_budget_parallel():
     def go(i):
-        try: ai.reserve('test',6,str(i));return True
+        try: ai.reserve('trip_parse',6,str(i));return True
         except ai.BudgetError:return False
     with ThreadPoolExecutor(max_workers=2) as pool: assert sum(pool.map(go,[1,2]))==1
     assert ai.usage()['reserved_units']==6
@@ -64,6 +64,6 @@ def test_ai_cache_and_budget(monkeypatch):
     assert len(calls)==1 and ai.usage()['reserved_units']==6
 
 def test_budget_survives_reset(client):
-    ai.reserve('test',6,'unique')
+    ai.reserve('trip_parse',6,'unique')
     client.post('/api/reset',json={'ids':[]})
     assert ai.usage()['reserved_units']==6

@@ -1,5 +1,10 @@
 # Änderungen
 
+## v0.22-pitch.8
+
+- Atomare Tages- und Monatsgrenzen für Text, Bild und Audio zusätzlich zu den bisherigen Gesamt-, Nutzer- und Aufgabengrenzen.
+- Fehlende Modalitätsgrenzen sperren Modellreservierungen. Der Browser zeigt die unabhängigen Budgets und die für den jeweiligen Nutzer sichtbaren Reservierungen.
+
 ## v0.21-pitch.7
 
 - Koffer Odyssee berechnet 48 Stunden oder die gesamte Reise mit geplanter oder bestätigter Handgepäckbelegung.

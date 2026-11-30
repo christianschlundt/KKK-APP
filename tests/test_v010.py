@@ -22,7 +22,7 @@ def test_offline_escape(setup):
     c,tid=setup;t=c.get('/api/state').json()['trips'][0];t['destination']='<script>alert(1)</script>';assert '<script>alert(1)</script>' not in page(t);assert '&lt;script&gt;' in page(t)
 
 def test_preflight_valid():assert not checks({'DEMO_PASSWORD':'x'*16,'PUBLIC_ORIGIN':'https://example.test','DATA_DIR':'/data'})
-@pytest.mark.parametrize('change',[{'PUBLIC_ORIGIN':'http://example.test'},{'SESSION_ONLY':'1'},{'EMAIL_VERIFY_ENABLED':'1'},{'AI_ENABLED':'1'},{'AI_CATALOG_ENABLED':'1'},{'WEATHER_ENABLED':'1'},{'IMAGE_AI_ENABLED':'1'},{'RECOVERY_EMAIL_ENABLED':'1'},{'APP_RATE_LIMIT_ENABLED':'0'},{'DATA_DIR':''}])
+@pytest.mark.parametrize('change',[{'PUBLIC_ORIGIN':'http://example.test'},{'SESSION_ONLY':'1'},{'EMAIL_VERIFY_ENABLED':'1'},{'AI_ENABLED':'1'},{'AI_CATALOG_ENABLED':'1'},{'AI_IMAGE_DAY_LIMIT':'1'},{'WEATHER_ENABLED':'1'},{'IMAGE_AI_ENABLED':'1'},{'RECOVERY_EMAIL_ENABLED':'1'},{'APP_RATE_LIMIT_ENABLED':'0'},{'DATA_DIR':''}])
 def test_preflight_fail(change):assert checks({'DEMO_PASSWORD':'x'*16,'PUBLIC_ORIGIN':'https://example.test','DATA_DIR':'/data',**change})
 
 def test_online_pack_checks_merge_and_retry(setup):

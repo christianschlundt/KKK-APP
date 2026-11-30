@@ -18,6 +18,11 @@ def checks(env):
     ):
         if env.get(flag, '0') != '0':
             issues.append(f'{flag}: für die erste geschützte Pitch-Installation auf 0 setzen')
+    for mode in ('TEXT', 'IMAGE', 'AUDIO'):
+        for period in ('DAY', 'MONTH'):
+            key = f'AI_{mode}_{period}_LIMIT'
+            if env.get(key, '0') != '0':
+                issues.append(f'{key}: für die erste geschützte Pitch-Installation auf 0 setzen')
     if env.get('APP_RATE_LIMIT_ENABLED','1')!='1':issues.append('Anmeldelimits aktivieren')
     if not env.get('DATA_DIR'):issues.append('DATA_DIR auf persistenten Speicher setzen')
     return issues

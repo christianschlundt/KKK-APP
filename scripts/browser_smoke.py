@@ -116,6 +116,9 @@ with tempfile.TemporaryDirectory() as tmp:
             expect(card.locator('pre')).to_contain_text('verfügbare_Teile')
             page.get_by_role('button', name='Koffer Odyssee gesamte Reise').click()
             expect(card.locator('pre')).to_contain_text('Bestätigte Handgepäckbelegung · all')
+            usage = page.locator('#usage')
+            for output in ('Text', 'Bild', 'Audio'):
+                expect(usage.get_by_text(f'{output} · Monat 0 / 0 · Heute 0 / 0')).to_be_visible()
             expect(page.locator('#status')).to_be_empty()
             page.set_viewport_size({'width': 390, 'height': 844})
             assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
