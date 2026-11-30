@@ -1,0 +1,9 @@
+# Änderungen
+
+## v0.14-pitch.0
+
+- Der RouteLLM-Modellkatalog benötigt eine separate Betreiberfreigabe. Das Pitch-Preflight weist aktivierte externe Dienste und optionale Zugangswege zurück.
+- Sicherheitsaktualisierungen für FastAPI/Starlette, AnyIO, Pillow, pytest und certifi.
+- Einzelner SQLite-Worker im Docker-Startbefehl. Datenpfade und lokale Konfiguration bleiben außerhalb des Docker-Build-Kontexts.
+- Der Chromium-Test kontrolliert jetzt den vollständigen Offline-Dateiimport und verwendet beobachtbare Wartebedingungen.
+- Öffentliche Kurzbeschreibung, MIT-Lizenz für den Code und gesonderte Grafikhinweise.

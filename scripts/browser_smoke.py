@@ -1,0 +1,56 @@
+"""Local development-container E2E, no paid requests. Requires Playwright + Chromium."""
+import os,subprocess,sys,tempfile,time,socket
+from pathlib import Path
+from playwright.sync_api import sync_playwright, expect
+with socket.socket() as s:s.bind(('127.0.0.1',0));port=s.getsockname()[1]
+url=f'http://127.0.0.1:{port}';pw='browser-test-only-12345'
+with tempfile.TemporaryDirectory() as tmp:
+    env={**os.environ,'DATA_DIR':tmp,'DEMO_PASSWORD':pw,'PUBLIC_ORIGIN':url,'AI_ENABLED':'0','WEATHER_ENABLED':'0'}
+    p=subprocess.Popen([sys.executable,'-m','uvicorn','app.main:app','--host','127.0.0.1','--port',str(port)],env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+    try:
+        for _ in range(100):
+            try:
+                with socket.create_connection(('127.0.0.1',port),timeout=.2):break
+            except OSError:time.sleep(.1)
+        with sync_playwright() as w:
+            browser=w.chromium.launch(executable_path=os.getenv('CHROMIUM_BIN','/usr/bin/chromium'),args=['--no-sandbox']);ctx=browser.new_context(http_credentials={'username':'demo','password':pw},accept_downloads=True);page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.goto(url);page.get_by_role('button',name='Beispielkleidung anlegen').click();page.locator('#items .pill').last.wait_for();assert page.locator('#items .pill').count()==6
+            form=page.locator('#trip-form');form.locator('[name=destination]').fill('Paris');form.locator('[name=start]').fill('2027-01-01');form.locator('[name=end]').fill('2027-01-03');page.get_by_role('button',name='Outfitvorschlag berechnen').click();page.get_by_role('button',name='Handgepäck-Vorschau').wait_for();page.get_by_role('button',name='Handgepäck-Vorschau').click();page.get_by_role('button',name='Outfits freigeben').click();page.get_by_role('button',name='Offline-Packliste speichern').wait_for()
+            with page.expect_response(lambda r: r.url.endswith('/actual') and r.request.method == 'POST') as packed:
+                page.locator('.trip-card input[type=checkbox]').first.check()
+            assert packed.value.ok
+            with page.expect_download() as downloaded:page.get_by_role('button',name='Offline-Packliste speichern').click()
+            dest = Path(tmp) / 'offline.html'
+            downloaded.value.save_as(dest)
+            ctx.set_offline(True)
+            offline = ctx.new_page()
+            if os.getenv('OFFLINE_TEST_SET_CONTENT') == '1':
+                # Managed Chromium may prohibit file:// while allowing the page itself.
+                offline.set_content(dest.read_text(encoding='utf-8'))
+            else:
+                offline.goto(dest.as_uri())
+            expect(offline.locator('h1')).to_have_text('Paris')
+            checkboxes = offline.locator('input[type=checkbox]')
+            assert checkboxes.count() >= 3
+            expect(checkboxes.first).to_be_checked()
+            checkboxes.nth(1).check()
+            with offline.expect_download() as edited:
+                offline.get_by_role('button', name='Packstatus als JSON speichern').click()
+            edited_path = Path(tmp) / 'packstatus.json'
+            edited.value.save_as(edited_path)
+            ctx.set_offline(False)
+            page.get_by_text('Offline-Packstatus importieren', exact=True).click()
+            page.locator('#offline-import input[type=file]').set_input_files(edited_path)
+            page.get_by_role('button', name='Import prüfen').click()
+            page.get_by_role('button', name='Import bestätigen').click()
+            expect(page.locator('#offline-result')).to_have_text('Packstatus übernommen.')
+            expect(page.locator('.trip-card input[type=checkbox]').nth(1)).to_be_checked()
+            page.get_by_role('button', name='Koffer Odyssee 48 h').click()
+            expect(page.locator('.trip-card pre')).to_contain_text('48h')
+            expect(page.locator('#status')).to_be_empty()
+            page.set_viewport_size({'width': 390, 'height': 844})
+            assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+            assert not errors, errors
+            browser.close()
+            mode = 'eingelesenes HTML' if os.getenv('OFFLINE_TEST_SET_CONTENT') == '1' else 'file://'
+            print(f'Browser-E2E bestanden: Anmeldung, Inventar, Reise, Freigabe, Packstatus, Offline-Rundlauf ({mode}), 48h-Simulation, Mobilbreite.')
+    finally:p.terminate();p.wait(timeout=10)

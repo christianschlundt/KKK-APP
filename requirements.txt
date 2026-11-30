@@ -1,0 +1,18 @@
+# Linux / Python 3.13; exact versions tested in development container
+fastapi==0.165.0
+starlette==1.10.0
+uvicorn==0.48.0
+pydantic==2.13.5
+pydantic-core==2.46.5
+annotated-types==0.8.0
+typing-extensions==4.16.0
+typing-inspection==0.4.4
+anyio==4.16.0
+idna==3.17
+h11==0.16.0
+click==8.1.8
+numpy==2.3.5
+scipy==1.17.0
+annotated-doc==0.0.4
+opentelemetry-api==1.45.2
+Pillow==13.0.0

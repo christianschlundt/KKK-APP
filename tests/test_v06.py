@@ -1,0 +1,53 @@
+import json
+from datetime import date,timedelta
+import pytest
+from app import travel,engine,storage,weather
+from test_v04 import env,client
+
+@pytest.fixture
+def trip():
+    c=client();ids=[]
+    for name,cat in [('Hemd','top'),('Shirt','top'),('Hose','bottom'),('Schuhe','shoes'),('Buch','other')]:
+        r=c.post('/api/items',json={'name':name,'category':cat,'grams':200,'source':'measured','wearable':cat!='other'});assert r.status_code==200;ids.append(r.json()['id'])
+    start=date.today();end=start+timedelta(days=2)
+    body={'destination':'Paris','start':str(start),'end':str(end),'occasions':[{'name':'Stadt','day':0},{'name':'Museum','day':2}], 'bags':[{'id':'h','kind':'hand','limit':5000,'tare':1000}], 'stations':[{'name':'Paris','first_day':0,'last_day':0},{'name':'Lyon','first_day':1,'last_day':2}]}
+    r=c.post('/api/trips',json=body);assert r.status_code==200,r.text
+    return c,r.json(),ids,body
+
+def test_change_and_reapprove(trip):
+    c,t,ids,_=trip;u='/api/trips/'+t['id'];assert c.post(u+'/approve',json={'ids':[]}).status_code==200
+    alternatives=c.get(u+'/alternatives/1').json();assert len(alternatives)==2
+    new=next(o for o in alternatives if o['ids']!=t['outfits'][0]['ids']);r=c.post(u+'/outfit/1',json={'ids':new['ids']});assert r.status_code==200,r.text;v=r.json();assert not v['trip']['approved'];assert v['trip']['outfits'][0]['ids']==new['ids'];assert not v['trip']['actual'];assert 'packing' not in v['trip'];assert not v['packing_preview']['unplaced'];assert c.post(u+'/approve',json={'ids':[]}).status_code==200
+@pytest.mark.parametrize('which', ['bad','duplicate','other','missing'])
+def test_bad_outfit(trip,which):
+    c,t,ids,_=trip; choices={'bad':['x','y'],'duplicate':[ids[0],ids[0]],'other':[ids[0],ids[4]],'missing':[ids[0],ids[2]]};assert c.post('/api/trips/'+t['id']+'/outfit/1',json={'ids':choices[which]}).status_code==400
+
+def test_worn_utensil(trip):
+    c,t,ids,b=trip;assert c.post('/api/trips',json={**b,'worn':[ids[4]]}).status_code==400
+    p=engine.packing(t['items_snapshot'],t['bags'],[ids[4]],worn=[ids[4]]);assert ids[4] in p['assigned'] and not p['worn']
+def test_copy(trip):
+    c,t,_,_=trip;u='/api/trips/'+t['id'];r=c.post(u+'/clone',json={'start':'2027-02-01','end':'2027-02-03'});assert r.status_code==200,r.text;v=r.json();assert v['id']!=t['id'] and not v['approved'];assert len(c.get('/api/state').json()['trips'])==2
+    assert c.post(u+'/clone',json={'start':'2027-02-01','end':'2027-02-01'}).status_code==400
+
+def mock_weather(monkeypatch,mode='ok'):
+    calls=[]
+    def forecast(q):
+        calls.append(q); days=[{'date':str(q.start+timedelta(days=j)),'min_c':20,'max_c':24,'rain_probability_pct':0} for j in range((q.end-q.start).days+1)]
+        if mode=='bad':days[0]['min_c']=None
+        if mode=='partial':days.pop()
+        return {'source':'mock','days':days}
+    monkeypatch.setattr(weather,'forecast',forecast);return calls
+
+def coords():return [{'index':0,'latitude':48.86,'longitude':2.35},{'index':1,'latitude':45.76,'longitude':4.84}]
+def test_station_weather(trip,monkeypatch):
+    c,t,_,_=trip;calls=mock_weather(monkeypatch);u='/api/trips/'+t['id'];c.post(u+'/approve',json={'ids':[]});r=c.post(u+'/station-weather',json={'confirmed':True,'coordinates':coords()});assert r.status_code==200,r.text;v=r.json();assert not v['approved'];assert len(calls)==2;assert all(o['temperature']==22 for o in v['occasions']);assert len(v['weather_sources'])==2
+@pytest.mark.parametrize('mode',['bad','partial'])
+def test_weather_atomic(trip,monkeypatch,mode):
+    c,t,_,_=trip;mock_weather(monkeypatch,mode);assert c.post('/api/trips/'+t['id']+'/station-weather',json={'confirmed':True,'coordinates':coords()}).status_code==409;assert c.get('/api/state').json()['trips'][0]==t
+@pytest.mark.parametrize('confirm,coordinates',[(False,coords()),(True,coords()[:1]),(True,[coords()[0],coords()[0]])])
+def test_weather_confirmation(trip,monkeypatch,confirm,coordinates):
+    c,t,_,_=trip;calls=mock_weather(monkeypatch);assert c.post('/api/trips/'+t['id']+'/station-weather',json={'confirmed':confirm,'coordinates':coordinates}).status_code in (400,409);assert not calls
+
+def test_outfit_wear_limit(trip):
+    _,t,ids,_=trip;t['items_snapshot'][0]['wears']=1;t['outfits'][1]['ids']=[ids[0],ids[2],ids[3]]
+    with pytest.raises(travel.TravelError):travel.apply_outfit(t,1,[ids[0],ids[2],ids[3]])
