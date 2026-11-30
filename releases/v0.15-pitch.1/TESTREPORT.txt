@@ -1,0 +1,19 @@
+KKK-App v0.15-pitch.1 | Runde 1 | 30.11.2026
+
+- Python 3.13.5: 245/245 pytest-Fälle in 16,27 s. Die bestehende
+  Deprecation-Warnung des Starlette-Testclients für httpx bleibt relevant.
+- Vier neue Regressionstests für parallele Einzeländerungen und idempotente
+  Wiederholung, veralteten Offline-Import, geänderten Packplan und Nutzertrennung.
+- Browser-E2E mit Chromium/Playwright bestanden: Beispielinventar, Reise,
+  Freigabe, Online-Häkchen, Offline-HTML, JSON-Import, 48h und 390 px.
+  Die Cloud-Umgebung blockiert file://. Die heruntergeladene HTML-Datei lief
+  als eingelesener Inhalt im Offline-Kontext.
+- Python-Kompilierung, JS-Syntaxprüfungen und Git-Whitespace-Prüfung bestanden.
+- Gitleaks-Prüfung von Historie und Dateibaum. Anforderungen,
+  Docker-Startkonfiguration, sichere Defaults und Original-PNGs unverändert.
+  Der Abhängigkeitsaudit für die 28 unveränderten Pins steht im Bericht der
+  Vorrunde. Der bisherige Endpunkt für kompletten Packstatus bleibt für
+  bestehende Aufrufer verfügbar. Der Browser nutzt Einzeländerungen.
+- Keine Live-Abacus-, KI-, Wetter- oder SMTP-Aufrufe. Der erneute Docker-Start
+  wurde wegen des dokumentierten Speicherlimits des Build-Hosts ausgelassen.
+  Lokaler Uvicorn-/SQLite-Restore und Docker-Build sind in Runde 0 dokumentiert.
