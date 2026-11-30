@@ -51,3 +51,26 @@ def test_weather_confirmation(trip,monkeypatch,confirm,coordinates):
 def test_outfit_wear_limit(trip):
     _,t,ids,_=trip;t['items_snapshot'][0]['wears']=1;t['outfits'][1]['ids']=[ids[0],ids[2],ids[3]]
     with pytest.raises(travel.TravelError):travel.apply_outfit(t,1,[ids[0],ids[2],ids[3]])
+
+def test_multi_station_trip_with_separate_bag_limits(trip):
+    c, _, _, body = trip
+    bags = [
+        {'id': 'small', 'kind': 'hand', 'limit': 1200, 'return_limit': 1000, 'tare': 1000},
+        {'id': 'large', 'kind': 'hand', 'limit': 3000, 'return_limit': 100, 'tare': 100},
+        {'id': 'personal', 'kind': 'personal', 'limit': 500, 'return_limit': 50, 'tare': 50},
+    ]
+    created = c.post('/api/trips', json={**body, 'bags': bags})
+    assert created.status_code == 200
+    trip_path = '/api/trips/' + created.json()['id']
+    response = c.post(trip_path + '/approve', json={'ids': []})
+    assert response.status_code == 200
+    plan = response.json()
+    assert plan['stations'] == body['stations']
+    assert [outfit['day'] for outfit in plan['outfits']] == [0, 2]
+    assert set(plan['packing']['assigned'].values()) <= {'small', 'large', 'personal'}
+    assert not plan['packing']['unplaced']
+    assert [bag['return_limit'] for bag in plan['bags']] == [1000, 100, 50]
+    offline = c.get(trip_path + '/offline')
+    assert offline.status_code == 200
+    assert 'Handgepäck 2' in offline.text and 'Persönlicher Gegenstand 1' in offline.text
+    assert 'Rückflug bei gleicher Belegung' in offline.text and 'über dem Limit' in offline.text

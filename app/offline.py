@@ -10,8 +10,19 @@ def plan_revision(trip):
 def page(t):
     p=t['packing'];items={i['id']:i for i in t['items_snapshot']}
     out=['<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'"><title>KKK Offline-Packliste</title><style>body{font:18px system-ui;max-width:760px;margin:2rem auto;padding:1rem}label{display:block;padding:.5rem}button{padding:1rem}h2{font-size:1.2rem}</style></head>',f'<body data-trip="{escape(t["id"],quote=True)}" data-revision="{revision(t)}"><h1>{escape(t["destination"])}</h1>',f'<p>{escape(t["start"])} – {escape(t["end"])}</p><p>Private Offline-Datei: selbst schützen. Packstatus vor dem Schließen als JSON speichern. Kein Internetzugriff. Später in der App importieren und bestätigen.</p>']
+    bag_labels = {'hand': 'Handgepäck', 'checked': 'Aufgabegepäck', 'personal': 'Persönlicher Gegenstand'}
+    counts = {}
     for b in t['bags']:
-        out.append(f'<h2>{escape(b["id"])} · {b["limit"]-p["remaining"][b["id"]]} / {b["limit"]} g</h2>')
+        kind = b['kind']
+        counts[kind] = counts.get(kind, 0) + 1
+        title = escape(bag_labels.get(kind, b['id']))
+        weight = b['limit'] - p['remaining'][b['id']]
+        return_limit = b.get('return_limit') or b['limit']
+        out.append(f'<h2>{title} {counts[kind]}</h2>')
+        out.append(f'<p>Hinflug {weight} / {b["limit"]} g · Rückflug bei gleicher Belegung '
+                   f'{weight} / {return_limit} g · Leergewicht {b["tare"]} g</p>')
+        if weight > return_limit:
+            out.append(f'<p>Rückflug: {weight - return_limit} g über dem Limit.</p>')
         for ident,bag in p['assigned'].items():
             if bag!=b['id']:continue
             i=items[ident];checked=' checked' if ident in t['actual'] else '';label=i['name']+' · '+str(i['grams'])+' g'+(' (Schätzung)' if i['source']=='estimate' else '')

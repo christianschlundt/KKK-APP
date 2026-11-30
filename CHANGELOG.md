@@ -1,5 +1,11 @@
 # Änderungen
 
+## v0.16-pitch.2
+
+- Reiseformular für bis zu acht Taschen, einschließlich persönlicher Gegenstände und mehrerer Taschen derselben Art.
+- Reisetag und Station je Outfit. Browser und Offline-Packliste zeigen Hin- und Rückfluglimits pro Tasche und weisen mögliches Rückflugübergewicht aus.
+- Reiseablauf mit zwei Stationen und drei Taschen durch API- und Browsertests abgedeckt.
+
 ## v0.15-pitch.1
 
 - Online-Packhäkchen werden als einzelne Änderungen gespeichert. Unabhängige parallele Klicks erhalten beide Änderungen.
