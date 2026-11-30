@@ -15,9 +15,10 @@ with tempfile.TemporaryDirectory() as tmp:
         with sync_playwright() as w:
             browser=w.chromium.launch(executable_path=os.getenv('CHROMIUM_BIN','/usr/bin/chromium'),args=['--no-sandbox']);ctx=browser.new_context(http_credentials={'username':'demo','password':pw},accept_downloads=True);page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.goto(url);page.get_by_role('button',name='Beispielkleidung anlegen').click();page.locator('#items .pill').last.wait_for();assert page.locator('#items .pill').count()==6
             form=page.locator('#trip-form');form.locator('[name=destination]').fill('Paris');form.locator('[name=start]').fill('2027-01-01');form.locator('[name=end]').fill('2027-01-03');page.get_by_role('button',name='Outfitvorschlag berechnen').click();page.get_by_role('button',name='Handgepäck-Vorschau').wait_for();page.get_by_role('button',name='Handgepäck-Vorschau').click();page.get_by_role('button',name='Outfits freigeben').click();page.get_by_role('button',name='Offline-Packliste speichern').wait_for()
-            with page.expect_response(lambda r: r.url.endswith('/actual') and r.request.method == 'POST') as packed:
+            with page.expect_response(lambda r: '/actual/' in r.url and r.request.method == 'POST') as packed:
                 page.locator('.trip-card input[type=checkbox]').first.check()
             assert packed.value.ok
+            expect(page.locator('.trip-card input[type=checkbox]').first).to_be_enabled()
             with page.expect_download() as downloaded:page.get_by_role('button',name='Offline-Packliste speichern').click()
             dest = Path(tmp) / 'offline.html'
             downloaded.value.save_as(dest)

@@ -4,7 +4,7 @@ from fastapi import FastAPI,HTTPException,Request
 from fastapi.responses import JSONResponse,FileResponse
 from fastapi.staticfiles import StaticFiles
 from .storage import db,read,write,owner,authenticate,generation,reset as reset_data
-from .schemas import Item,Trip,TextRequest,IDs,Simulation,WeatherQuery,Feedback,MediaRequest,Limits
+from .schemas import Item,Trip,TextRequest,IDs,Simulation,WeatherQuery,Feedback,MediaRequest,Limits,PackCheck
 from . import engine,ai,weather,media,privacy,enrollment,multimodal,sessions,recovery,email_verify,throttle
 app=FastAPI(title='KKK-App private beta 0.14',docs_url=None,redoc_url=None,openapi_url=None)
 static=Path(__file__).parent/'static'
@@ -50,7 +50,13 @@ def home(): return FileResponse(static/'index.html')
 app.mount('/static',StaticFiles(directory=static),name='static')
 @app.get('/api/state')
 def state():
-    with db() as c: return read(c)
+    with db() as c:
+        snapshot = read(c)
+    snapshot['pack_plan_revisions'] = {
+        trip['id']: offline_pack.plan_revision(trip)
+        for trip in snapshot['trips'] if trip['approved']
+    }
+    return snapshot
 @app.post('/api/items')
 def add_item(item:Item):
     with db() as c:
@@ -83,6 +89,22 @@ def actual(ident:str, body:IDs):
         c.execute('BEGIN IMMEDIATE');s=read(c);t=get_trip(s,ident)
         if not t['approved'] or not set(body.ids)<=set(t['packing']['assigned']): raise HTTPException(400,'Nur zugeordnete Teile abhaken')
         t['actual']=list(set(body.ids));write(c,s);return t
+@app.post('/api/trips/{ident}/actual/{item}')
+def set_pack_check(ident: str, item: str, body: PackCheck):
+    with db() as c:
+        c.execute('BEGIN IMMEDIATE')
+        trip = get_trip(read(c), ident)
+        if not trip['approved'] or body.plan_revision != offline_pack.plan_revision(trip):
+            raise HTTPException(409, 'Packplan inzwischen geändert. Reise neu laden.')
+        if item not in trip['packing']['assigned']:
+            raise HTTPException(400, 'Nur zugeordnete Teile abhaken.')
+        key = (owner.get(), ident, 'actual', item)
+        if body.checked:
+            c.execute('INSERT OR IGNORE INTO trip_flags (owner, trip, kind, item) VALUES (?,?,?,?)', key)
+        else:
+            c.execute('DELETE FROM trip_flags WHERE owner=? AND trip=? AND kind=? AND item=?', key)
+    return {'checked': body.checked}
+
 @app.post('/api/trips/{ident}/simulate')
 def simulate(ident:str, body:Simulation):
     with db() as c: t=get_trip(read(c),ident)

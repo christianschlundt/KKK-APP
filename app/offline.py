@@ -3,6 +3,10 @@ from html import escape
 from .commands import revision
 
 SCRIPT="""'use strict';document.getElementById('save').addEventListener('click',()=>{const data={version:1,trip:document.body.dataset.trip,revision:document.body.dataset.revision,ids:[...document.querySelectorAll('input[type=checkbox]:checked')].map(e=>e.value)};const u=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='KKK-Packstatus.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)});"""
+def plan_revision(trip):
+    # Online checkbox edits are independent. The offline export still tracks the full trip.
+    return revision({key: value for key, value in trip.items() if key != 'actual'})
+
 def page(t):
     p=t['packing'];items={i['id']:i for i in t['items_snapshot']}
     out=['<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'"><title>KKK Offline-Packliste</title><style>body{font:18px system-ui;max-width:760px;margin:2rem auto;padding:1rem}label{display:block;padding:.5rem}button{padding:1rem}h2{font-size:1.2rem}</style></head>',f'<body data-trip="{escape(t["id"],quote=True)}" data-revision="{revision(t)}"><h1>{escape(t["destination"])}</h1>',f'<p>{escape(t["start"])} – {escape(t["end"])}</p><p>Private Offline-Datei: selbst schützen. Packstatus vor dem Schließen als JSON speichern. Kein Internetzugriff. Später in der App importieren und bestätigen.</p>']

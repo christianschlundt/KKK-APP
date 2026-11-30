@@ -1,5 +1,11 @@
 # Änderungen
 
+## v0.15-pitch.1
+
+- Online-Packhäkchen werden als einzelne Änderungen gespeichert. Unabhängige parallele Klicks erhalten beide Änderungen.
+- Geänderte Packpläne weisen alte Anfragen zurück. Der Offline-Dateiimport behält seine Prüfung auf den vollständigen Reisestand.
+- Vier Regressionstests und aktualisierter Chromium-Ablauf.
+
 ## v0.14-pitch.0
 
 - Der RouteLLM-Modellkatalog benötigt eine separate Betreiberfreigabe. Das Pitch-Preflight weist aktivierte externe Dienste und optionale Zugangswege zurück.

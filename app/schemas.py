@@ -37,6 +37,10 @@ class TripDraft(Strict):
 class TextRequest(Strict):
     text:str=Field(min_length=1,max_length=2500); confirmed:bool=False; model:str|None=Field(default=None,max_length=200); units:int|None=Field(default=None,gt=0,le=1_000_000_000)
 class IDs(Strict): ids:list[str]=Field(default_factory=list,max_length=200)
+class PackCheck(Strict):
+    checked: bool
+    plan_revision: str = Field(pattern=r'^[a-f0-9]{64}$')
+
 class Simulation(Strict):
     mode:Literal['omit','odyssey','rescue','souvenir']; item:str|None=None; bag:str|None=None; extra:int=Field(default=0,ge=0,le=50000); from_day:int=Field(default=0,ge=0,le=365); duration:Literal['48h','all']='all'; available_day:int|None=Field(default=None,ge=0,le=365)
 class WeatherQuery(Strict):
