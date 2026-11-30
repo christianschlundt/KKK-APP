@@ -1,0 +1,20 @@
+KKK-App v0.19-pitch.5 | Runde 5 | 30.11.2026
+
+- Python 3.13.5: 254/254 pytest-Fälle in 17,12 s. Eine bestehende
+  Deprecation-Warnung des Starlette-Testclients für httpx.
+- Zwei neue Tests. Die Rückflug-Vorschau verteilt bei Bedarf um, behält
+  mögliche bestehende Zuordnungen und markiert fehlenden Platz sowie bereits
+  beim Hinflug fehlende Zuordnungen. Kein Schreibzugriff auf die Reise.
+  Tests belegen Freigabesicherung, Nutzertrennung und unveränderten Hinflug.
+- Chromium/Playwright: Mehrstationenreise, drei Taschen, Einzelmaße,
+  getrennte Fluglimits, fehlender Platz im Rückflug, Freigabe, Packstatus,
+  Offline-Rundlauf, 48h und Layout bei 390 px bestanden. Cloud-Datei-URLs
+  sind gesperrt. Das heruntergeladene HTML lief ohne Netzwerk als Inhalt.
+- Docker-Build und unprivilegierter Container-Smoke bestanden, einschließlich
+  Zugriffsschutz, Neustart, SQLite-Persistenz und Wiederherstellung.
+  Temporäres CA-Bundle nur im Build-Schritt, TLS-Prüfung aktiv.
+- Python-Kompilierung, Node-Syntax, Git-Whitespace und Gitleaks. Alle sechs
+  Originalgrafiken, Pins und sichere Defaults unverändert. PyPI-Audit in Runde 3.
+- Die Vorschau verwendet die freigegebene Hinflugbelegung als Bestand.
+  Tatsächliche Taschenbelegung, neue Souvenirs, räumliches Mehrkörperpacking
+  und Abacus-/Anbieter-Liveabnahmen bleiben separat offen.
