@@ -1,6 +1,6 @@
 # KKK-App – Kein KofferKaos
 
-KKK-App verbindet einen digitalen Kleiderschrank mit Reise- und Outfitplanung und gewichtsbasierter Gepäckoptimierung. Die Pitch-Vorschau läuft im Browser und unterstützt den manuellen Kernablauf mit abgeschalteter KI. Der Reiseplan unterstützt mehrere Stationen und bis zu acht Taschen mit getrennten Hin- und Rückfluglimits. Jede teilnehmende Person betreibt ihre eigene geschützte Abacus-Instanz mit eigenem Konto, Speicher und Budget.
+KKK-App verbindet einen digitalen Kleiderschrank mit Reise- und Outfitplanung und gewichtsbasierter Gepäckoptimierung. Die Pitch-Vorschau läuft im Browser und unterstützt den manuellen Kernablauf mit abgeschalteter KI. Der Reiseplan unterstützt mehrere Stationen und bis zu acht Taschen mit getrennten Hin- und Rückfluglimits sowie einer Rückflug-Vorschau mit vorgeschlagenem Umpacken. Jede teilnehmende Person betreibt ihre eigene geschützte Abacus-Instanz mit eigenem Konto, Speicher und Budget.
 
 | Spezialfunktion | In der Pitch-Vorschau |
 | --- | --- |

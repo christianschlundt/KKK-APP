@@ -66,6 +66,9 @@ with tempfile.TemporaryDirectory() as tmp:
             for limit in (1000, 300, 100):
                 expect(card.get_by_text(f'/ {limit} g · Leergewicht', exact=False)).to_be_visible()
             expect(card.locator('.notice').filter(has_text='über dem Limit').first).to_be_visible()
+            card.get_by_role('button', name='Rückflug neu berechnen').click()
+            expect(card.get_by_role('heading', name='Rückflug-Vorschau')).to_be_visible()
+            expect(card.get_by_text('Für den Rückflug nicht untergebracht', exact=False)).to_be_visible()
             with page.expect_response(lambda r: '/actual/' in r.url and r.request.method == 'POST') as packed:
                 page.locator('.trip-card input[type=checkbox]').first.check()
             assert packed.value.ok
@@ -106,5 +109,5 @@ with tempfile.TemporaryDirectory() as tmp:
             assert not errors, errors
             browser.close()
             mode = 'eingelesenes HTML' if os.getenv('OFFLINE_TEST_SET_CONTENT') == '1' else 'file://'
-            print(f'Browser-E2E bestanden: Anmeldung, Inventar, mehrere Stationen, drei Taschen, Hin-/Rückfluglimits, Einzelmaße, Freigabe, Packstatus, Offline-Rundlauf ({mode}), 48h-Simulation, Mobilbreite.')
+            print(f'Browser-E2E bestanden: Anmeldung, Inventar, mehrere Stationen, drei Taschen, Hin-/Rückfluglimits, Rückflug-Vorschau, Einzelmaße, Freigabe, Packstatus, Offline-Rundlauf ({mode}), 48h-Simulation, Mobilbreite.')
     finally:p.terminate();p.wait(timeout=10)

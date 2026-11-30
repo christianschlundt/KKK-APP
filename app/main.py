@@ -179,6 +179,14 @@ def hand_preview(ident:str):
     p=engine.packing(t['items_snapshot'],bags,ids,t['required'],t.get('worn',[]))
     return {'packing':p,'outfits':engine.rescue(t['items_snapshot'],t['occasions'],set(p['assigned'])|set(p['worn']),laundry_days=t.get('laundry_days',[]))}
 
+@app.get('/api/trips/{ident}/return-preview')
+def return_flight_preview(ident: str):
+    with db() as c:
+        trip = get_trip(read(c), ident)
+    if not trip['approved']:
+        raise HTTPException(409, 'Hinflug-Packplan zuerst freigeben.')
+    return travel.return_preview(trip)
+
 @app.post('/api/usage/limits')
 def limits(body:Limits):
     if owner.get()!='demo':raise HTTPException(403,'Nur Betreiber')

@@ -50,6 +50,25 @@ def preview(t):
     ids={i for o in t['outfits'] for i in o['ids']}|set(t.get('worn',[]))
     return engine.packing(t['items_snapshot'],t['bags'],ids,t['required'],t.get('worn',[]))
 
+def return_preview(trip):
+    outbound = trip['packing']
+    assigned = outbound['assigned']
+    worn = set(outbound.get('worn', []))
+    selected = set(assigned) | worn
+    packing = engine.packing(
+        trip['items_snapshot'], trip['bags'], selected, set(trip['required']) & selected,
+        worn, return_flight=True, preferred_assignment=assigned,
+    )
+    return {
+        'basis': 'Freigegebene Hinflugbelegung und am Körper getragene Teile',
+        'packing': packing,
+        'moved': [
+            {'item': item, 'from_bag': assigned[item], 'to_bag': bag}
+            for item, bag in sorted(packing['assigned'].items()) if assigned[item] != bag
+        ],
+        'outbound_unplaced': outbound['unplaced'],
+    }
+
 def clone_body(t,start,end):
     fields={k:t[k] for k in ('destination','occasions','bags','required','worn','laundry_days','stations') if k in t}
     fields.update(start=start,end=end)

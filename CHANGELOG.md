@@ -1,5 +1,10 @@
 # Änderungen
 
+## v0.19-pitch.5
+
+- Separate Rückflug-Vorschau der für den Hinflug untergebrachten Teile mit Rückfluglimits, Umlagerungen und offener Restliste.
+- Nach Erhalt von Pflichtteilen und Gesamtstückzahl priorisiert der Solver vorhandene Zuordnungen. Die Vorschau ändert den Hinflugplan nicht.
+
 ## v0.18-pitch.4
 
 - Optionale Packmaße für Kleidungsstücke und Utensilien sowie Innenmaße je Tasche. Die Zuordnung berücksichtigt Einzelmaße und Drehungen um 90 Grad.

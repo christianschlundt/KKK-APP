@@ -197,3 +197,13 @@ def test_invalid_dimensions_rejected_by_item_api(dimensions):
     payload = {'name': 'Messstück', 'category': 'other', 'grams': 40,
                'source': 'measured', 'dimensions_cm': dimensions}
     assert client().post('/api/items', json=payload).status_code == 422
+
+
+def test_return_preview_prefers_existing_placement_when_it_fits():
+    items = [it('a', g=200), it('b', g=100)]
+    bags = [bag('h', limit=400, return_limit=300), bag('c', limit=400, return_limit=300, kind='checked')]
+    assigned = {'a': 'c', 'b': 'h'}
+    result = engine.packing(items, bags, ['a', 'b'], return_flight=True,
+                            preferred_assignment=assigned)
+    assert result['assigned'] == assigned
+    assert not result['unplaced']

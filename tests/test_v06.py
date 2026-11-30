@@ -74,3 +74,31 @@ def test_multi_station_trip_with_separate_bag_limits(trip):
     assert offline.status_code == 200
     assert 'Handgepäck 2' in offline.text and 'Persönlicher Gegenstand 1' in offline.text
     assert 'Rückflug bei gleicher Belegung' in offline.text and 'über dem Limit' in offline.text
+
+def test_return_preview_reassigns_bags_and_leaves_outbound_intact(trip):
+    c, _, ids, body = trip
+    carry_on = [
+        {'id': 'h', 'kind': 'hand', 'limit': 3000, 'return_limit': 100, 'tare': 100},
+        {'id': 'c', 'kind': 'checked', 'limit': 3000, 'return_limit': 1200, 'tare': 200},
+    ]
+    too_heavy = c.post('/api/items', json={'name': 'Requisit', 'category': 'other', 'grams': 4000,
+                                          'source': 'measured'}).json()['id']
+    response = c.post('/api/trips', json={**body, 'bags': carry_on, 'required': [ids[4], too_heavy]})
+    assert response.status_code == 200
+    tid = response.json()['id']
+    url = f'/api/trips/{tid}'
+    assert c.get(url + '/return-preview').status_code == 409
+    saved = c.post(url + '/approve', json={'ids': []}).json()
+    assert saved['packing']['assigned'][ids[4]] == 'h'
+    before = c.get('/api/state').json()
+    result = c.get(url + '/return-preview')
+    assert result.status_code == 200
+    data = result.json()
+    assert data['packing']['assigned'][ids[4]] == 'c'
+    assert {'item': ids[4], 'from_bag': 'h', 'to_bag': 'c'} in data['moved']
+    assert data['outbound_unplaced'] == [too_heavy]
+    assert too_heavy not in data['packing']['unplaced']
+    assert c.get('/api/state').json() == before
+
+    storage.create_account('alice', 'long-enough-password')
+    assert client('alice', 'long-enough-password').get(url + '/return-preview').status_code == 404

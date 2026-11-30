@@ -48,19 +48,30 @@ def fits_dimensions(item_edges, bag_edges):
         return True
     return all(edge <= limit for edge, limit in zip(item_edges, bag_edges))
 
-def packing(items,bags,ids,required=(),worn=(),return_flight=False):
+def packing(items,bags,ids,required=(),worn=(),return_flight=False,preferred_assignment=None):
     by_id={i['id']:i for i in items}; selected=set(ids)|set(required); worn={i for i in set(worn)&selected if i in by_id and by_id[i].get('wearable',True) and by_id[i]['category']!='other'}; unknown=sorted(selected-set(by_id)); rows=[by_id[i] for i in sorted(selected-worn) if i in by_id]; n=len(rows); m=len(bags)
     remaining={b['id']:(b.get('return_limit') or b['limit'] if return_flight else b['limit'])-b['tare'] for b in bags}; volumes={b['id']:b.get('volume_ml') for b in bags}; assigned={}; status='optimal'
     item_edges = {row['id']: ordered_dimensions(row) for row in rows}
     bag_edges = {bag['id']: ordered_dimensions(bag) for bag in bags}
     if n and m:
-        # lexicographic priority via integer coefficients: required count, total count, then hand luggage weight.
+        # Protect required and total counts before retaining placements and favoring cabin weight.
         mat=lil_matrix((n+2*m,n*m)); upper=np.array([1]*n+list(remaining.values())+[v if v is not None else 1e12 for v in volumes.values()],dtype=float); cost=[]; cap=[]
-        tie_max=sum(i['grams'] for i in rows)+1; mandatory=(n+1)*tie_max
+        preferred_assignment = preferred_assignment or {}
+        hand_weight_bound = sum(i['grams'] for i in rows) + 1
+        stay_bonus = hand_weight_bound if preferred_assignment else 0
+        packed_bonus = n * stay_bonus + hand_weight_bound
+        mandatory = (n + 1) * packed_bonus
         for k,i in enumerate(rows):
             for j,b in enumerate(bags):
                 x=k*m+j; mat[k,x]=1; mat[n+j,x]=i['grams']; mat[n+m+j,x]=i.get('volume_ml') or 0
-                cost.append(-(tie_max+(mandatory if i['id'] in required else 0)+(i['grams'] if b['kind'] in ('hand','personal') else 0)))
+                score = packed_bonus
+                if i['id'] in required:
+                    score += mandatory
+                if preferred_assignment.get(i['id']) == b['id']:
+                    score += stay_bonus
+                if b['kind'] in ('hand', 'personal'):
+                    score += i['grams']
+                cost.append(-score)
                 cap.append(int(fits_dimensions(item_edges[i['id']], bag_edges[b['id']])))
         r=milp(np.array(cost,dtype=float),integrality=np.ones(n*m),bounds=Bounds(np.zeros(n*m),np.array(cap)),constraints=LinearConstraint(mat.tocsr(),-np.inf,upper),options={'time_limit':2.0,'mip_rel_gap':0.0})
         status='optimal' if r.status==0 else 'time_limit_or_solver_error'
