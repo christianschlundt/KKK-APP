@@ -14,3 +14,10 @@ jobs:
       - run: python -m pytest -q
       - run: for f in app/static/*.js; do node --check "$f" || exit 1; done
       - run: python -m compileall -q app
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - run: docker build -t kkk-app:smoke .
+      - run: bash scripts/container_smoke.sh kkk-app:smoke

@@ -28,7 +28,18 @@ for f in app/static/*.js; do node --check "$f" || exit 1; done
 CHROMIUM_BIN=/usr/bin/chromium python scripts/browser_smoke.py
 ```
 
-`.env.example` ist die Referenz für die Umgebungskonfiguration. `python scripts/preflight.py` im konfigurierten Pilot ausführen. [Status](STATUS.md) · [Testbericht](TESTREPORT.txt) · [Checkpoint](CHECKPOINT.md) · [Entwicklungsregeln](AGENTS.md)
+`.env.example` ist die Referenz für die Umgebungskonfiguration. `python scripts/preflight.py` im konfigurierten Pilot ausführen.
+
+Der Container-Smoke-Test baut auf einem frisch gebauten Image auf. Er verwendet nur synthetische Daten, temporäre SQLite-Volumes und internes Loopback.
+
+```sh
+docker build -t kkk-app:smoke .
+bash scripts/container_smoke.sh kkk-app:smoke
+```
+
+In einer Build-Umgebung mit verwalteter CA kann Docker das passende CA-Bundle über `--secret id=pip_ca,src=/pfad/zum/ca-bundle` für den Paketabruf nutzen. Die TLS-Prüfung bleibt aktiv. Das Bundle wird im Build-Schritt gemountet.
+
+[Status](STATUS.md) · [Testbericht](TESTREPORT.txt) · [Checkpoint](CHECKPOINT.md) · [Entwicklungsregeln](AGENTS.md)
 
 ## Abacus AI SuperComputer
 

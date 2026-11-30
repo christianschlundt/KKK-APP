@@ -1,5 +1,10 @@
 # Änderungen
 
+## v0.17-pitch.3
+
+- Reproduzierbarer Docker-Smoke-Test mit unprivilegiertem Start, verweigertem anonymen Zugriff, Budget 0, Neustart und SQLite-Wiederherstellung in neuem Volume.
+- GitHub Actions führt den Container-Test zusätzlich zur Python-Suite aus. Das Dockerfile unterstützt ein optionales BuildKit-Secret für das CA-Bundle.
+
 ## v0.16-pitch.2
 
 - Reiseformular für bis zu acht Taschen, einschließlich persönlicher Gegenstände und mehrerer Taschen derselben Art.
