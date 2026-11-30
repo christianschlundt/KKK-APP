@@ -43,20 +43,20 @@ In einer Build-Umgebung mit verwalteter CA kann Docker das passende CA-Bundle ü
 
 ## Abacus AI SuperComputer
 
-Kopiere den folgenden Prompt vollständig in deinen Abacus AI SuperComputer. [Installationsprompt als Datei](releases/v0.20-pitch.6/INSTALL-ABACUS.md) · [Release und vollständiges Übergabe-ZIP](https://github.com/christianschlundt/KKK-APP/releases/tag/v0.20-pitch.6)
+Kopiere den folgenden Prompt vollständig in deinen Abacus AI SuperComputer. [Installationsprompt als Datei](releases/v0.21-pitch.7/INSTALL-ABACUS.md) · [Release und vollständiges Übergabe-ZIP](https://github.com/christianschlundt/KKK-APP/releases/tag/v0.21-pitch.7)
 
 ```text
 Installiere KKK-App – Kein KofferKaos als geschützte Pitch-Vorschau ausschließlich auf meinem Abacus AI SuperComputer. Verwende mein Konto, ein eigenes Budget und privaten persistenten Speicher. Übernimm den vorhandenen Quellcode.
 
 Quelle
 - Repository https://github.com/christianschlundt/KKK-APP
-- Tag v0.20-pitch.6
-- Code-Commit edcd3063be17f8464926d57935f48889327d93d8
-- Code-ZIP https://codeload.github.com/christianschlundt/KKK-APP/zip/edcd3063be17f8464926d57935f48889327d93d8
-- Anleitung https://github.com/christianschlundt/KKK-APP/blob/main/releases/v0.20-pitch.6/INSTALL-ABACUS.md
+- Tag v0.21-pitch.7
+- Code-Commit 70edb774cd04979c41cef1a85a002739ed931f83
+- Code-ZIP https://codeload.github.com/christianschlundt/KKK-APP/zip/70edb774cd04979c41cef1a85a002739ed931f83
+- Anleitung https://github.com/christianschlundt/KKK-APP/blob/main/releases/v0.21-pitch.7/INSTALL-ABACUS.md
 
 1. Bestätige Tarif und Berechtigung für privates HTTPS und persistentes Hosting. Nenne Hosting-, Speicher- und mögliche Zusatzkosten, Quoten, Auto-Top-up, Datenstandort, Datenschutzbedingungen, Auftragsverarbeitung und mögliche Drittlandtransfers. Hole vor kostenpflichtigen oder externen Schritten meine Freigabe ein. Melde fehlende Voraussetzungen und halte vor der Bereitstellung an.
-2. Rufe den Tag ab und verifiziere mit git rev-parse 'v0.20-pitch.6^{commit}', dass er exakt auf edcd3063be17f8464926d57935f48889327d93d8 zeigt. Checke den Commit detached aus oder nutze nach derselben Tag-Prüfung das festgeschriebene ZIP. Lies README.md, AGENTS.md, STATUS.md, TESTREPORT.txt, .env.example, LICENSE und ASSETS.md.
+2. Rufe den Tag ab und verifiziere mit git rev-parse 'v0.21-pitch.7^{commit}', dass er exakt auf 70edb774cd04979c41cef1a85a002739ed931f83 zeigt. Checke den Commit detached aus oder nutze nach derselben Tag-Prüfung das festgeschriebene ZIP. Lies README.md, AGENTS.md, STATUS.md, TESTREPORT.txt, .env.example, LICENSE und ASSETS.md.
 3. Installiere unter Python 3.13 die Pins aus requirements-dev.txt und führe pytest, Python-Kompilierung und node --check für app/static/*.js aus. Nutze den Dockerfile oder requirements.txt für den Dienst. Führe bei verfügbarem Docker bash scripts/container_smoke.sh mit dem gebauten Image aus. Setze DATA_DIR auf privaten, beschreibbaren persistenten Speicher. Verwende SQLite mit genau einem Worker. Sichere und prüfe Altbestände vor Migrationen.
 4. Setze ein zufälliges DEMO_PASSWORD mit mindestens 16 Zeichen im Abacus-Secretstore und PUBLIC_ORIGIN auf die tatsächliche HTTPS-Origin. Richte privaten Plattformzugang, vertrauenswürdigen Proxy und Edge-Rate-Limits ein. Setze APP_RATE_LIMIT_ENABLED=1. Setze AI_ENABLED, AI_CATALOG_ENABLED, MEDIA_AI_ENABLED, IMAGE_AI_ENABLED, CLOTHING_REFS_ENABLED, WEATHER_ENABLED, INVITES_ENABLED, SESSIONS_ENABLED, SESSION_ONLY, RECOVERY_ENABLED, RECOVERY_EMAIL_ENABLED, EMAIL_VERIFY_ENABLED und COMPANION_CONSENT_ENABLED auf 0. Setze KI-Budgets und Funktionslimits auf 0. Lasse Provider- und SMTP-Zugänge ungenutzt. Führe python scripts/preflight.py in der tatsächlichen Dienstumgebung aus.
 5. Starte nach Freigabe per Dockerfile oder mit python -m uvicorn app.main:app --host 0.0.0.0 --workers 1 --port "${PORT:-8000}". Halte den Port hinter dem privaten HTTPS-Zugang. Prüfe Zugriffsschutz für UI, Medien und API vor der Anmeldung. Prüfe danach mit synthetischen Daten Inventar, Reise, Freigabe, Offline-Import, KI aus, Budget 0, Neustart und Wiederherstellung aus Backup. Gib private HTTPS-URL, Commit, Testresultate, Persistenznachweis, laufende Kosten und Blocker aus.
