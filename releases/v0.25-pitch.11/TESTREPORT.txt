@@ -1,0 +1,19 @@
+KKK-App v0.25-pitch.11 | Runde 11 | 30.11.2026
+
+- Python 3.13.5: 268/268 pytest-Fälle in 30,85 s. Eine bestehende
+  Deprecation-Warnung des Starlette-Testclients für httpx.
+- 54 gezielte Fälle für Wiederherstellung, Konten, Sitzungen und
+  Nachbarfunktionen bestanden. E-Mail-Aufträge werden separat ausgeführt.
+  Generische Antwort, bestehender Cooldown, gültige Code-Einlösung und
+  verworfene Zustellung nach Kontolöschung sind getestet. SMTP simuliert.
+- Chromium/Playwright im geschützten Standardprofil mit Wiederherstellung
+  und SMTP aus. Reise- und Packablauf einschließlich Offline, Maße, Ist,
+  Rückflug und 390 px bestanden. Cloud-file:// bleibt gesperrt. Das
+  heruntergeladene HTML lief als Offline-Inhalt.
+- Docker-Build und Container-Smoke mit Preflight, unprivilegiertem Start,
+  Restart, SQLite-Volume und Restore bestanden. CA-Bundle temporär, TLS aktiv.
+- Neuer PyPI-Audit für alle 28 unveränderten Pins ohne bekannte Treffer.
+  Python-, JS-, Bash- und Git-Prüfungen, Gitleaks und sechs PNGs geprüft.
+- Die Antwort wartet nicht auf SMTP. Das Nachverfolgen verbleibender
+  Timing-Unterschiede, Ausfälle nach bereits begonnenem Versand und echte
+  SMTP-Abnahme sind für einen Betreiberpilot separat zu prüfen.
